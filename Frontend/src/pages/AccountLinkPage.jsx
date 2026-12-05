@@ -1,51 +1,59 @@
-
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import api, { getErrorMessage } from "../api/axios";
+import AuthShell, { AuthPassword, AuthSubmit, BackToLogin } from "../components/layout/AuthShell";
 
-const titles = { signup: "Finish creating your account", reset: "Reset your password", confirm: "Verify your existing account",
-  invite: "Accept your faculty invitation", email: "Confirm your new email" };
+const actions = {
+  signup: { title: "Finish creating your account", hint: "Return to signup to request a fresh verification link.", complete: "Create account" },
+  reset: { title: "Reset your password", hint: "Enter your verified email address to receive a password reset link.", request: "Send reset link", complete: "Save new password" },
+  confirm: { title: "Verify your account", hint: "Already have a password? Enter your email to request a verification link. If you still need to set a password, return to signup.", request: "Send verification link", complete: "Verify account" },
+  invite: { title: "Accept your faculty invitation", hint: "Enter the email address your administrator invited to AcadPro.", request: "Resend invitation", complete: "Accept invitation" },
+  email: { title: "Confirm your new email", hint: "Open the link sent to your new address. If it expired, ask your administrator to resend it.", complete: "Confirm email address" },
+};
+
 export default function AccountLinkPage() {
   const { purpose } = useParams();
   const { hash } = useLocation();
-  return <AccountForm key={purpose + hash} purpose={purpose} token={hash.slice(1)} />;
+  const [params] = useSearchParams();
+  const role = purpose === "invite" || params.get("role") === "faculty" ? "faculty" : "student";
+  return <AccountForm key={purpose + hash + role} purpose={purpose} token={hash.slice(1)} role={role} />;
 }
-function AccountForm({ purpose, token }) {
-  const title = Object.hasOwn(titles, purpose) ? titles[purpose] : null;
+
+function AccountForm({ purpose, token, role }) {
+  const action = Object.hasOwn(actions, purpose) ? actions[purpose] : null;
   const needsPassword = token && ["signup", "invite", "reset"].includes(purpose);
-  const operation = useMutation({ mutationFn: fields => api.post(
-    "/account/" + purpose + (token ? "/complete" : "/request"), token ? { token, ...fields } : fields) });
-  return <main className="min-h-screen grid place-items-center p-4">
-    <section className="w-full max-w-md rounded-xl border border-[#465366] bg-[#11141B] p-6 space-y-5">
-      <h1 className="text-2xl font-bold">{title || "Unknown account link"}</h1>
-      {title && <p>{purpose === "email"
-        ? "Open the complete link sent to your proposed address. If it is missing or expired, ask your admin to resend the email change."
-        : token ? "This one-time link expires after 15 minutes." : ({
-          signup: "Return to signup to request a new verification link.",
-          reset: "Enter the verified email on your account.",
-          confirm: "If you already have a password, enter your email to verify your account. If you just signed up and still need to choose a password, return to signup for a fresh link.",
-          invite: "Use the email address your admin invited."
-        })[purpose] + " You can request another link after one minute."}</p>}
-      {title && (!["signup", "email"].includes(purpose) || token) && !operation.isSuccess && <form className="space-y-4" onSubmit={e => {
-        e.preventDefault(); operation.mutate(Object.fromEntries(new FormData(e.currentTarget)));
-      }}>
-        {!token && purpose !== "email" && <label className="block">Email
-          <input className="block w-full p-2 bg-[#191E28]" required type="email" name="email" autoComplete="email" /></label>}
-        {needsPassword && <label className="block">New password (6 characters minimum)
-          <input className="block w-full p-2 bg-[#191E28]" required type="password" name="password" minLength={6} autoComplete="new-password" /></label>}
-        {(token || purpose !== "email") && <button className="bg-[#75D7FF] text-black rounded px-4 py-2" disabled={operation.isPending}>
-          {operation.isPending ? "Please wait…" : token ? "Confirm" : "Send my link"}</button>}
+  const operation = useMutation({
+    mutationFn: fields => api.post(`/account/${purpose}/${token ? "complete" : "request"}`, token ? { ...fields, token } : fields),
+  });
+  const loginRole = operation.data?.data?.role || role;
+  const description = token && action ? "This one-time link is valid for 15 minutes." : action?.hint;
+  function submit(event) {
+    event.preventDefault();
+    operation.mutate(Object.fromEntries(new FormData(event.currentTarget)));
+  }
+
+  return (
+    <AuthShell title={action?.title || "Unknown account link"} description={operation.isSuccess ? null : description}>
+      {action && (token || action.request) && !operation.isSuccess && <form className="auth-form" onSubmit={submit}>
+        {!token && <label>Email address<input required type="email" name="email" autoComplete="email" placeholder="you@example.com" /></label>}
+        {needsPassword && <div>
+          <label htmlFor="new-password">New password</label>
+          <AuthPassword id="new-password" minLength={6} autoComplete="new-password" aria-describedby="password-hint" />
+          <p className="auth-hint" id="password-hint">Use at least 6 characters.</p>
+        </div>}
+        {operation.isError && <p className="auth-notice" role="alert">{getErrorMessage(operation.error)}</p>}
+        <AuthSubmit pending={operation.isPending} busyLabel="Please wait…">{token ? action.complete : action.request}</AuthSubmit>
       </form>}
-      {operation.isError && <p role="alert">{getErrorMessage(operation.error)}</p>}
-      {operation.isSuccess && <p role="status">{operation.data.data.message}</p>}
-      <nav className="flex flex-wrap gap-3 text-sm text-[#75D7FF]">
-        {token && !["email", "signup"].includes(purpose) && title && <Link to={"/account/" + purpose}>Request a fresh link</Link>}
-        <Link to="/signup">Student signup</Link>
-        <Link to="/signup?role=faculty">Faculty signup</Link>
-        {Object.entries(titles).filter(([key]) => key !== purpose && !["email", "signup"].includes(key)).map(([key, title]) =>
-          <Link key={key} to={"/account/" + key}>{title}</Link>)}
-        <Link to={operation.data?.data?.role === "faculty" ? "/login?role=faculty" : "/login"}>Back to sign in</Link>
-      </nav>
-    </section>
-  </main>;
+      {!token && action?.request && <p className="auth-hint">You can request another link after one minute.</p>}
+      {operation.isSuccess && <p className="auth-notice" role="status">{operation.data.data.message}</p>}
+      <footer className="auth-footer">
+        <BackToLogin role={loginRole} />
+        {token && action?.request && !operation.isSuccess && <Link to={`/account/${purpose}?role=${role}`}>Request a fresh link</Link>}
+        {["signup", "confirm"].includes(purpose) && !operation.isSuccess && <nav aria-label="Registration">
+          <Link to="/signup?role=student">Student signup</Link>
+          <Link to="/signup?role=faculty">Faculty signup</Link>
+        </nav>}
+      </footer>
+    </AuthShell>
+  );
 }

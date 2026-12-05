@@ -8,7 +8,8 @@ export default function ProtectedRoute({ allowedRoles, children }) {
 
   if (loading) return <p role="status">Loading your portal…</p>;
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    const loginPath = allowedRoles?.length === 1 ? `/login?role=${allowedRoles[0]}` : "/login";
+    return <Navigate to={loginPath} state={{ from: location }} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(role)) {
