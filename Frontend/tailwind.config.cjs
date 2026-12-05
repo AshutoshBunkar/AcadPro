@@ -4,6 +4,11 @@ module.exports = {
         theme: {
           extend: {
             colors: {
+              border: "var(--border)",
+              ring: ({ opacityValue }) => opacityValue === undefined
+                ? "var(--ring)"
+                : `color-mix(in oklch, var(--ring) ${Number(opacityValue) * 100}%, transparent)`,
+              foreground: "var(--foreground)",
               "nav-canvas": "rgb(var(--nav-canvas, 8 9 13) / <alpha-value>)",
               "nav-surface": "rgb(var(--nav-surface, 17 20 27) / <alpha-value>)",
               "nav-subtle": "rgb(var(--nav-subtle, 25 30 40) / <alpha-value>)",
