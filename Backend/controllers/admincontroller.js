@@ -8,6 +8,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { ApiError } from "../utils/ApiError.js";
 import { deliverSession } from "../utils/browserSession.js";
 import { fixedAdminEmail } from "../utils/fixedAdmin.js";
+import { requireAllowedEmail } from "../utils/emailPolicy.js";
 import { sessionToken } from "../utils/accountAccess.js";
 import { Admin } from "../models/Admin.js";
 import { Faculty } from "../models/Faculty.js";
@@ -332,6 +333,7 @@ const createFaculty = asyncHandler(async (req, res) => {
   }
 
   const normalizedEmail = email.trim().toLowerCase();
+  requireAllowedEmail(normalizedEmail);
   const existedFaculty = await Faculty.findOne({ email: normalizedEmail });
 
   if (existedFaculty) {
@@ -1495,6 +1497,7 @@ const updateStudent = asyncHandler(async (req, res) => {
       throw new ApiError(409, "A student with this email address already exists");
     }
     if (!validEmail(normalizedEmail)) throw new ApiError(400, "Invalid email.");
+    requireAllowedEmail(normalizedEmail);
     await issueChallenge(student, "student", "email", normalizedEmail, req.requestId);
   }
 
@@ -1581,6 +1584,7 @@ const updateFaculty = asyncHandler(async (req, res) => {
       throw new ApiError(409, "A faculty member with this email address already exists");
     }
     if (!validEmail(normalizedEmail)) throw new ApiError(400, "Invalid email.");
+    requireAllowedEmail(normalizedEmail);
     await issueChallenge(faculty, "faculty", "email", normalizedEmail, req.requestId);
   }
 

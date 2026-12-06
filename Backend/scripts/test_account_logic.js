@@ -14,7 +14,7 @@ import { validateConfig } from "../utils/config.js";
 import { isValidAcademicYear } from "../utils/academicConfig.js";
 import mongoose from "mongoose";
 
-Object.assign(process.env, { PUBLIC_APP_URL: "https://portal.example.test", VERIFY_ROLES: "student,faculty,admin",
+Object.assign(process.env, { EMAIL_VERIFICATION_ENABLED: "true", EMAIL_DOMAIN_RESTRICTION_ENABLED: "false", PUBLIC_APP_URL: "https://portal.example.test", VERIFY_ROLES: "student,faculty,admin",
   SENDGRID_API_KEY: "", JWT_SECRET: "fixture-secret", ACTIVATION_FROM: "portal@example.test", RESEND_API_KEY: "test", STAGING_MAILBOX: "" });
 const studentDetails = { _id: new mongoose.Types.ObjectId(), mis: "0001", email: "demo@iiitp.ac.in", name: "Demo", semester: 3, department: "CSE" };
 const response = () => ({ status(code) { this.code = code; return this; }, json(value) { this.value = value; }, set() {},
@@ -227,4 +227,39 @@ test("the fixed admin is provisioned once and rotating its configured password r
   await configureAdmin();
   assert.equal(account.sessionVersion, 1);
   assert.equal(account.password, process.env.ADMIN_PASSWORD);
+});
+
+test("direct signup skips mail, preserves verification status and checks the independent domain policy", async t => {
+  process.env.EMAIL_VERIFICATION_ENABLED = "False";
+  t.after(() => {
+    process.env.EMAIL_VERIFICATION_ENABLED = "true";
+    process.env.EMAIL_DOMAIN_RESTRICTION_ENABLED = "false";
+  });
+  t.mock.method(mongoose.connection, "transaction", work => work({}));
+  t.mock.method(mongoose.model("AcademicSession"), "findOne", () => ({ session: async () => null }));
+  t.mock.method(globalThis, "fetch", () => assert.fail("Unexpected mail"));
+  for (const [role, model] of [["student", Student], ["faculty", Faculty]]) {
+    t.mock.method(model, "exists", () => ({ collation: () => ({ session: async () => false }) }));
+    const create = t.mock.method(model, "create", async docs => docs);
+    const signup = requestSignup(role);
+    for (const restricted of [false, true]) {
+      process.env.EMAIL_DOMAIN_RESTRICTION_ENABLED = String(restricted);
+      const email = restricted ? "dummy@CSE.IIITP.AC.IN" : "dummy@example.org";
+      const body = { ...studentDetails, email, password: "abcdef" };
+      const res = response();
+      await signup({ body }, res);
+      assert.equal(res.code, 201);
+      const [account] = create.mock.calls.at(-1).arguments[0];
+      assert.equal(account.emailVerifiedAt, null);
+      requireVerified(account, role);
+      assert.throws(() => requireVerified({ ...account, invitationPending: true }, role));
+      await assert.rejects(signup({ body: { ...body, password: "" } }, res), /6 characters/);
+    }
+    for (const verification of ["true", "false"]) {
+      process.env.EMAIL_VERIFICATION_ENABLED = verification;
+      const email = "dummy@cse.iiitp.ac.in.example.org";
+      await assert.rejects(signup({ body: { ...studentDetails, email } }, response()), /@cse/);
+      assert.throws(() => requireVerified({ email, emailVerifiedAt: new Date() }, role), /@cse/);
+    }
+  }
 });

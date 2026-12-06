@@ -1,9 +1,9 @@
-import { Link, useSearchParams } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
-import { studentSignup, facultySignup } from "../api/auth";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { getEmailPolicy, studentSignup, facultySignup } from "../api/auth";
 import { getErrorMessage } from "../api/axios";
 import { DEPARTMENTS, SEMESTER_LABELS } from "../constants";
-import AuthShell, { AuthSubmit, BackToLogin } from "../components/layout/AuthShell";
+import AuthShell, { AuthPassword, AuthSubmit, BackToLogin } from "../components/layout/AuthShell";
 
 export default function SignupPage() {
   const [params] = useSearchParams();
@@ -13,7 +13,23 @@ export default function SignupPage() {
 
 function SignupForm({ role }) {
   const faculty = role === "faculty";
-  const mutation = useMutation({ mutationFn: faculty ? facultySignup : studentSignup });
+  const navigate = useNavigate();
+  const policy = useQuery({ queryKey: ["email-policy"], queryFn: getEmailPolicy });
+  const mutation = useMutation({
+    mutationFn: faculty ? facultySignup : studentSignup,
+    onSuccess: response => {
+      if (response.status === 201) navigate(`/login?role=${role}`, { state: { signupSuccess: true } });
+    },
+  });
+
+  if (!policy.data) return (
+    <AuthShell title={`Create your ${role} account`}>
+      {policy.isError ? <><p role="alert">{getErrorMessage(policy.error)}</p>
+        <button type="button" onClick={() => policy.refetch()}>Try again</button></> : <p role="status">Loading signup form...</p>}
+      <BackToLogin role={role} />
+    </AuthShell>
+  );
+  const { verificationRequired, allowedDomain } = policy.data;
 
   function submit(event) {
     event.preventDefault();
@@ -21,10 +37,13 @@ function SignupForm({ role }) {
   }
 
   return (
-    <AuthShell title={`Create your ${role} account`} description="We'll email you a link to verify your address and set your password.">
+    <AuthShell title={`Create your ${role} account`} description={verificationRequired ? "We'll email you a link to verify your address and set your password." : "Choose a password to create your account and sign in."}>
       <form onSubmit={submit} className="auth-form">
         <label>Full name<input name="name" required maxLength={120} autoComplete="name" placeholder="Enter your full name" /></label>
-        <label>Email address<input type="email" name="email" required autoComplete="email" placeholder="you@example.com" /></label>
+        <label>Email address<input type="email" name="email" required autoComplete="email" placeholder={`you@${allowedDomain || "example.com"}`} /></label>
+        {allowedDomain && <p>Use your @{allowedDomain} email address.</p>}
+        {!verificationRequired && <div><label htmlFor="signup-password">Password (at least 6 characters)</label>
+          <AuthPassword id="signup-password" autoComplete="new-password" minLength={6} /></div>}
         <label>Department
           <select name="department" required defaultValue="">
             <option disabled value="">Select your department</option>
@@ -45,7 +64,7 @@ function SignupForm({ role }) {
         <AuthSubmit pending={mutation.isPending} busyLabel="Requesting link…">Email my verification link</AuthSubmit>
       </form>
       <footer className="auth-footer">
-        <Link to={`/account/confirm?role=${role}`}>Verify an existing account</Link>
+        {verificationRequired && <Link to={`/account/confirm?role=${role}`}>Verify an existing account</Link>}
         <BackToLogin role={role} />
       </footer>
     </AuthShell>

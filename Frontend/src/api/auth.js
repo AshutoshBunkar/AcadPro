@@ -1,5 +1,6 @@
 import api from "./axios";
 
+export const getEmailPolicy = async () => (await api.get("/account/email-policy")).data;
 export const studentSignup = (payload) => api.post("/student/signup", payload);
 export const facultySignup = payload => api.post("/faculty/signup", payload);
 export const studentLogin = (payload) => api.post("/student/login", payload);

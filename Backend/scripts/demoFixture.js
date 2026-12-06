@@ -3,6 +3,7 @@ import path from "node:path";
 
 export function fixtureConfig(replica, origin = "http://localhost:4180") {
   Object.assign(process.env, { NODE_ENV: "test", ADMIN_EMAIL: "admin@example.test", ADMIN_PASSWORD: "Fixture-only-pass42", APP_ENV: "development", PUBLIC_APP_URL: origin, MONGO_DB_URL: replica.uri,
+    EMAIL_VERIFICATION_ENABLED: "true", EMAIL_DOMAIN_RESTRICTION_ENABLED: "false",
     JWT_SECRET: randomBytes(32).toString("hex"), PRIVATE_MEDIA_DIR: path.join(replica.root, "media"),
     SENDGRID_API_KEY: "", SENDGRID_FROM: "", RESEND_API_KEY: "fixture", ACTIVATION_FROM: "portal@example.test", VERIFY_ROLES: "student,faculty,admin", STAGING_MAILBOX: "" });
 }
