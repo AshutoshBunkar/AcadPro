@@ -51,7 +51,7 @@ function VideoPlayer({ lecture }) {
       <div className="relative aspect-video rounded-xl overflow-hidden bg-black border border-nav-line">
         <video
           ref={videoRef}
-          crossOrigin={lecture.mediaType ? "use-credentials" : undefined}
+          crossOrigin={lecture.cloudinaryPublicId?.startsWith("supabase/") ? "anonymous" : lecture.mediaType ? "use-credentials" : undefined}
             src={lecture.mediaType ? apiBase + lecture.videoUrl : buildQualityUrl(lecture.videoUrl, quality)}
           poster={lecture.thumbnailUrl}
           controls
@@ -308,7 +308,7 @@ export default function LecturePlayerPage() {
           {isArchived && (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-nav-warning/10 border border-nav-warning/30 text-nav-warning text-xs font-semibold">
               <Lock className="w-3.5 h-3.5" />
-              <span>Archived • Semester {semester || "Past"}</span>
+              <span>Archived  Semester {semester || "Past"}</span>
             </div>
           )}
         </div>
@@ -343,7 +343,7 @@ export default function LecturePlayerPage() {
                       {lecture.uploadedBy?.name || "Professor"}
                     </p>
                     <p className="text-[11px] text-nav-muted">
-                      Instructor • Academic Faculty
+                      Instructor  Academic Faculty
                     </p>
                   </div>
                 </div>
