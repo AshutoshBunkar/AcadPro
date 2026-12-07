@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { deleteRecording, hostedMedia, playbackUrl, verifyUpload } from "../utils/privateStorage.js";
 import path from "node:path";
 import { mkdir, rm } from "node:fs/promises";
 import { mediaRoot } from "../utils/config.js";
@@ -32,6 +33,7 @@ export const streamLecture = asyncHandler(async (req, res) => {
   const lecture = await accessibleLecture(req, req.params.lectureId);
   if (!lecture.mediaType) throw new ApiError(404, "Recording unavailable.");
   res.set({ "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Type": lecture.mediaType });
+  if (lecture.cloudinaryPublicId?.startsWith("supabase/")) return res.redirect(307, await playbackUrl(lecture._id));
   res.sendFile(String(lecture._id), { root: mediaRoot(), acceptRanges: true, cacheControl: false });
 });
 export const shareReference = asyncHandler(async (req, res) => {
@@ -133,7 +135,8 @@ const deleteLecture = asyncHandler(async (req, res) => {
     throw new ApiError(403, "Only the faculty who uploaded this lecture can delete it");
   }
 
-  if (lecture.mediaType) await rm(path.join(mediaRoot(), String(lecture._id)), { force: true });
+  if (lecture.cloudinaryPublicId?.startsWith("supabase/")) await deleteRecording(lecture._id);
+  else if (lecture.mediaType) await rm(path.join(mediaRoot(), String(lecture._id)), { force: true });
   else if (lecture.cloudinaryPublicId) {
     try {
       await deleteFromCloudinary(lecture.cloudinaryPublicId, "video");
@@ -157,6 +160,16 @@ const uploadLecture = asyncHandler(async (req, res) => {
     throw new ApiError(400, "topicId and title are required!");
   }
 
+  if (hostedMedia()) {
+    const { id, mediaType } = await verifyUpload(req);
+    const subject = await Subject.findById(req.offering.subjectId).select("department");
+    const lecture = await Lecture.findOneAndUpdate({ _id: id }, { $setOnInsert: {
+      topicId, uploadedBy: req.user._id, offeringId: req.offering._id, department: subject.department,
+      title: title.trim(), description: description?.trim(), mediaType,
+      videoUrl: "/lecture/" + id + "/media", cloudinaryPublicId: "supabase/" + id,
+    } }, { upsert: true, new: true, runValidators: true });
+    return res.status(201).json(new ApiResponse(201, lecture, "Lecture uploaded successfully"));
+  }
   if (!req.files || !req.files.video) {
     throw new ApiError(400, "Video file is required");
   }

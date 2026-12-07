@@ -8,6 +8,7 @@ export function validateConfig(env = process.env) {
   const deployed = ["staging", "production"].includes(env.APP_ENV) || env.NODE_ENV === "production";
   const required = ["MONGO_DB_URL", "JWT_SECRET", ...(deployed ? ["PUBLIC_APP_URL", "PRIVATE_MEDIA_DIR", ...(env.SENDGRID_API_KEY ? ["SENDGRID_FROM"] : ["RESEND_API_KEY", "ACTIVATION_FROM"])] : [])];
   if (env.APP_ENV === "staging") required.push("STAGING_MAILBOX");
+  if (env.MEDIA_STORAGE === "supabase") required.push("SUPABASE_URL", "SUPABASE_SECRET_KEY", "SUPABASE_LECTURE_BUCKET");
   const missing = required.filter(key => !env[key]);
   if (missing.length) throw Error("Missing configuration: " + missing.join(", "));
   if (deployed && (env.JWT_SECRET.length < 32 || new URL(env.PUBLIC_APP_URL).protocol !== "https:" || !path.isAbsolute(env.PRIVATE_MEDIA_DIR))) {

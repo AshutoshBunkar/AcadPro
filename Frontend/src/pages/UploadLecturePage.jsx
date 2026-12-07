@@ -15,7 +15,7 @@ import {
 import AppLayout from "../components/layout/AppLayout";
 import { getFacultyProfile } from "../api/auth";
 import { getTopics, createTopic } from "../api/topics";
-import { uploadLecture } from "../api/lectures";
+import { directUpload, uploadLecture } from "../api/lectures";
 import { getErrorMessage } from "../api/axios";
 
 export default function UploadLecturePage() {
@@ -113,6 +113,10 @@ export default function UploadLecturePage() {
     }
 
     const formData = new FormData();
+    if (directUpload && (videoFile.size > 40_000_000 || !["video/mp4", "video/webm"].includes(videoFile.type))) {
+      setFormError("Choose an MP4 or WebM file up to 40 MB.");
+      return;
+    }
     setProgress(0);
     formData.append("offeringId", offering._id);
     formData.append("topicId", topicId);
@@ -314,7 +318,7 @@ export default function UploadLecturePage() {
               <div className="relative border-2 border-dashed border-nav-line hover:border-nav-accent/50 rounded-2xl p-6 text-center bg-nav-subtle/40 hover:bg-nav-subtle/70 transition-all cursor-pointer">
                 <input
                   aria-label="Lecture video" type="file"
-                  accept="video/*"
+                  accept={directUpload ? "video/mp4,video/webm" : "video/*"}
                   onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
@@ -330,7 +334,7 @@ export default function UploadLecturePage() {
                     <div>
                       <p className="text-sm font-bold text-nav-ink">{videoFile.name}</p>
                       <p className="text-xs text-nav-success mt-0.5 font-medium">
-                        {(videoFile.size / (1024 * 1024)).toFixed(2)} MB • Ready to upload
+                        {(videoFile.size / (1024 * 1024)).toFixed(2)} MB  Ready to upload
                       </p>
                     </div>
                   ) : (
@@ -339,7 +343,7 @@ export default function UploadLecturePage() {
                         Click or drag & drop video recording here
                       </p>
                       <p className="text-xs text-nav-muted mt-0.5">
-                        MP4, WEBM, or MKV • Max 500 MB
+                        {directUpload ? "MP4 or WebM � Max 40 MB" : "MP4, WebM, or MKV � Max 500 MB"}
                       </p>
                     </div>
                   )}
@@ -356,7 +360,7 @@ export default function UploadLecturePage() {
               {uploadMutation.isPending ? (
                 <>
                   <span className="w-4 h-4 border-2 border-nav-canvas border-t-transparent rounded-full animate-spin"></span>
-                  <span>{progress < 100 ? "Uploading " + progress + "%" : "Publishing recording…"}</span>
+                  <span>{progress < 100 ? "Uploading " + progress + "%" : "Publishing recording."}</span>
                 </>
               ) : (
                 <>

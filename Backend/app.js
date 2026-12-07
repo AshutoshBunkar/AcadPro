@@ -9,6 +9,8 @@ import { randomUUID } from "node:crypto";
 import { accessSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
+import { verifyJWT } from "./middlewares/authmiddleware.js";
+import { authorize } from "./middlewares/rolemiddleware.js";
 
 
 import accountRoutes from "./routes/accountRoutes.js";
@@ -72,6 +74,9 @@ if (process.env.RENDER === "true") {
 }
 
 
+if (process.env.APP_ENV === "staging") {
+  app.post(["/student/signup", "/faculty/signup", "/account/:purpose/request"], verifyJWT, authorize("admin"));
+}
 app.use("/account", accountRoutes);
 app.use('/student',studentRoute);
 

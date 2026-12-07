@@ -41,7 +41,7 @@ function LoginForm({ role }) {
   const { login } = useAuth();
   const active = roles[role];
   const student = role === "student";
-  const selfService = role !== "admin";
+  const selfService = role !== "admin" && import.meta.env.VITE_REVIEWER_DEMO !== "true";
   const mutation = useMutation({
     mutationKey: ["portal-login"],
     mutationFn: active.signIn,
@@ -77,8 +77,9 @@ function LoginForm({ role }) {
           <AuthPassword id="login-password" autoComplete="current-password" placeholder="Enter your password" />
         </div>
         {mutation.isError && <p className="auth-notice" role="alert">{getErrorMessage(mutation.error)}</p>}
-        <AuthSubmit pending={mutation.isPending} busyLabel="Signing in…">Sign in as {active.label}</AuthSubmit>
+        <AuthSubmit pending={mutation.isPending} busyLabel="Signing in.">Sign in as {active.label}</AuthSubmit>
       </form>
+      {import.meta.env.VITE_REVIEWER_DEMO === "true" && <p className="auth-notice">Sign in with the demo account supplied by the project owner.</p>}
       {selfService && <footer className="auth-footer">
         <p>New to AcadPro? <Link to={`/signup?role=${role}`}>Create an account</Link></p>
         <nav aria-label="Account help">
