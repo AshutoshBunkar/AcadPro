@@ -17,14 +17,14 @@ async function runLiveApiTests() {
   console.log("================================================================================\n");
 
   await mongoose.connect(process.env.MONGO_DB_URL);
-  console.log("✓ Connected to MongoDB Atlas.\n");
+  console.log("V Connected to MongoDB Atlas.\n");
 
   // Start express server on dynamic free port
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, resolve));
   const port = server.address().port;
   const baseUrl = `http://localhost:${port}`;
-  console.log(`✓ Test Express server listening on ${baseUrl}\n`);
+  console.log(`V Test Express server listening on ${baseUrl}\n`);
 
   let passed = 0;
   let failed = 0;
@@ -32,11 +32,11 @@ async function runLiveApiTests() {
   function assert(condition, testName, details = "") {
     if (condition) {
       console.log(`[PASS] ${testName}`);
-      if (details) console.log(`       └─ ${details}`);
+      if (details) console.log(`       �� ${details}`);
       passed++;
     } else {
       console.error(`[FAIL] ${testName}`);
-      if (details) console.error(`       └─ ERROR: ${details}`);
+      if (details) console.error(`       �� ERROR: ${details}`);
       failed++;
     }
   }
@@ -194,7 +194,7 @@ async function runLiveApiTests() {
     // TEST 5: Backend Academic Year & Semester Enforcement
     // =========================================================================
     console.log("\n--- TEST 5: Backend Academic Year & Semester Validation ---");
-    const testSub = await Subject.findOne({ code: "CS201" });
+    const testSub = await Subject.findOne({ code: "CS301" }).orFail();
 
     // A. Rejection of invalid academic year (e.g., 2025-2026 or 2024-2025)
     const invalidYearRes = await fetch(`${baseUrl}/admin/assign`, {
