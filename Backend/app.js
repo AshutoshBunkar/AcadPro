@@ -6,6 +6,9 @@ dotenv.config({ path: "./Backend/.env" });
 dotenv.config();
 import express from "express";
 import { randomUUID } from "node:crypto";
+import { accessSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import mongoose from "mongoose";
 
 
 import accountRoutes from "./routes/accountRoutes.js";
@@ -38,6 +41,35 @@ app.use(protectBrowserWrites);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.get("/health", async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    if (mongoose.connection.readyState !== 1) return res.sendStatus(503);
+    await mongoose.connection.db.command({ ping: 1 }, { timeoutMS: 1500 });
+    return res.json({ status: "ready" });
+  } catch {
+    return res.sendStatus(503);
+  }
+});
+
+if (process.env.RENDER === "true") {
+  const dist = fileURLToPath(new URL("../Frontend/dist/", import.meta.url));
+  const index = fileURLToPath(new URL("../Frontend/dist/index.html", import.meta.url));
+  accessSync(index);
+  app.use(express.static(dist, { index: false, redirect: false }));
+  const pages = [
+    "/", "/login", "/signup", "/activate", "/dashboard", "/student/profile",
+    "/faculty/dashboard", "/faculty/lectures", "/faculty/profile", "/faculty/upload",
+    "/admin/dashboard", "/admin/profile", "/subjects/:id/topics", "/topics/:id/lectures",
+    "/lectures/:id", ...["signup", "reset", "confirm", "invite", "email"].map(p => "/account/" + p),
+  ];
+  app.get(pages, (req, res, next) => {
+    res.vary("Accept").vary("X-AcadPro-Client");
+    if (req.get("X-AcadPro-Client") || !req.get("Accept")?.includes("text/html")) return next();
+    res.set("Cache-Control", "no-cache").sendFile(index);
+  });
+}
 
 
 app.use("/account", accountRoutes);

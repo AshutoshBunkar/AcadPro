@@ -13,6 +13,6 @@ const port = process.env.PORT || 10000;
 
 const server = http.createServer(app);
 
-server.listen(port, () => {
+server.listen(port, process.env.RENDER === "true" ? "0.0.0.0" : undefined, () => {
   console.info("acadpro_ready", { port: server.address().port, database: mongoose.connection.name, browserOrigin: publicOrigin(), mailProvider: mailProvider() });
 });
