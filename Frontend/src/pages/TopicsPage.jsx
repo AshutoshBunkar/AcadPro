@@ -55,36 +55,36 @@ export default function TopicsPage() {
     >
       <div className="space-y-6">
         {/* Navigation Breadcrumb Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#292F3B]">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-nav-line">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate("/dashboard")}
-              className="p-2 rounded-xl bg-[#11141B] hover:bg-[#191E28] border border-[#292F3B] text-[#A4ADBA] hover:text-[#F5F3EF] transition-colors focus-visible:ring-2 focus-visible:ring-[#75D7FF]"
+              className="p-2 rounded-xl bg-nav-surface hover:bg-nav-subtle border border-nav-line text-nav-muted hover:text-nav-ink transition-colors focus-visible:ring-2 focus-visible:ring-nav-accent"
               aria-label="Back to dashboard"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#A4ADBA]">Dashboard</span>
-                <span className="text-xs text-[#292F3B]">/</span>
-                <span className="text-xs font-semibold text-[#75D7FF]">Course Topics</span>
+                <span className="text-xs text-nav-muted">Dashboard</span>
+                <span className="text-xs text-nav-line">/</span>
+                <span className="text-xs font-semibold text-nav-accent">Course Topics</span>
               </div>
-              <h2 className="text-lg font-bold text-[#F5F3EF] tracking-tight">
+              <h2 className="text-lg font-bold text-nav-ink tracking-tight">
                 Curriculum Structure
               </h2>
             </div>
           </div>
 
           {isArchived && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[#FBBF24] text-xs font-semibold">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-nav-warning/10 border border-nav-warning/30 text-nav-warning text-xs font-semibold">
               <Lock className="w-3.5 h-3.5" />
               <span>Archived • Semester {semester || "Past"}</span>
             </div>
           )}
 
           {isReference && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#75D7FF]/10 border border-[#75D7FF]/30 text-[#75D7FF] text-xs font-semibold">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-nav-accent/10 border border-nav-accent/30 text-nav-accent text-xs font-semibold">
               <FolderOpen className="w-3.5 h-3.5" />
               <span>Reference Resource • Semester {semester || "Foundational"}</span>
             </div>
@@ -93,11 +93,11 @@ export default function TopicsPage() {
 
         {/* Archived / Reference Banner Notice */}
         {isArchived && (
-          <div className="p-4 rounded-2xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[#FBBF24] text-xs flex items-start gap-3">
-            <Lock className="w-5 h-5 flex-shrink-0 mt-0.5 text-[#F59E0B]" />
+          <div className="p-4 rounded-2xl bg-nav-warning/10 border border-nav-warning/30 text-nav-warning text-xs flex items-start gap-3">
+            <Lock className="w-5 h-5 flex-shrink-0 mt-0.5 text-nav-warning" />
             <div>
               <p className="font-semibold text-sm">Archived Course Archive</p>
-              <p className="text-[#A4ADBA] mt-0.5 leading-relaxed">
+              <p className="text-nav-muted mt-0.5 leading-relaxed">
                 You are viewing learning materials from a completed semester in read-only mode. Video lectures and lecture summaries are fully accessible.
               </p>
             </div>
@@ -105,11 +105,11 @@ export default function TopicsPage() {
         )}
 
         {isReference && (
-          <div className="p-4 rounded-2xl bg-[#75D7FF]/10 border border-[#75D7FF]/30 text-[#75D7FF] text-xs flex items-start gap-3">
-            <FolderOpen className="w-5 h-5 flex-shrink-0 mt-0.5 text-[#75D7FF]" />
+          <div className="p-4 rounded-2xl bg-nav-accent/10 border border-nav-accent/30 text-nav-accent text-xs flex items-start gap-3">
+            <FolderOpen className="w-5 h-5 flex-shrink-0 mt-0.5 text-nav-accent" />
             <div>
               <p className="font-semibold text-sm">Lower-Semester Reference Course</p>
-              <p className="text-[#A4ADBA] mt-0.5 leading-relaxed">
+              <p className="text-nav-muted mt-0.5 leading-relaxed">
                 You have cross-semester access to these foundational materials as reference content. All recorded lectures and modules are available for your studies.
               </p>
             </div>
@@ -126,12 +126,12 @@ export default function TopicsPage() {
 
         {/* Empty State */}
         {topicsQuery.isSuccess && topics.length === 0 && (
-          <div className="p-12 text-center rounded-2xl bg-[#11141B] border border-[#292F3B] space-y-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[#191E28] border border-[#292F3B] flex items-center justify-center text-[#A4ADBA]">
+          <div className="p-12 text-center rounded-2xl bg-nav-surface border border-nav-line space-y-3">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-nav-subtle border border-nav-line flex items-center justify-center text-nav-muted">
               <FolderOpen className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-bold text-[#F5F3EF]">No Topics Published Yet</h3>
-            <p className="text-xs text-[#A4ADBA] max-w-sm mx-auto">
+            <h3 className="text-sm font-bold text-nav-ink">No Topics Published Yet</h3>
+            <p className="text-xs text-nav-muted max-w-sm mx-auto">
               Your instructor hasn't created topics or uploaded lectures for this subject yet. Please check back later.
             </p>
           </div>
@@ -154,31 +154,31 @@ export default function TopicsPage() {
                         "/topics/" + topic._id + "/lectures?" + searchParams.toString()
                       )
                     }
-                    className="p-4 sm:p-5 rounded-2xl bg-[#11141B] hover:bg-[#151922] border border-[#292F3B] hover:border-[#75D7FF]/40 cursor-pointer shadow-lg transition-all group flex items-center justify-between gap-4"
+                    className="p-4 sm:p-5 rounded-2xl bg-nav-surface hover:bg-[#151922] border border-nav-line hover:border-nav-accent/40 cursor-pointer shadow-lg transition-all group flex items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#191E28] border border-[#292F3B] group-hover:border-[#75D7FF]/50 flex items-center justify-center text-[#75D7FF] group-hover:scale-105 transition-all flex-shrink-0">
-                        <PlayCircle className="w-5 h-5 text-[#75D7FF]" />
+                      <div className="w-10 h-10 rounded-xl bg-nav-subtle border border-nav-line group-hover:border-nav-accent/50 flex items-center justify-center text-nav-accent group-hover:scale-105 transition-all flex-shrink-0">
+                        <PlayCircle className="w-5 h-5 text-nav-accent" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#191E28] text-[#A4ADBA] border border-[#292F3B]">
+                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-nav-subtle text-nav-muted border border-nav-line">
                             Unit {topic.order || i + 1}
                           </span>
                         </div>
-                        <h4 className="text-sm sm:text-base font-semibold text-[#F5F3EF] group-hover:text-[#75D7FF] transition-colors truncate mt-1">
+                        <h4 className="text-sm sm:text-base font-semibold text-nav-ink group-hover:text-nav-accent transition-colors truncate mt-1">
                           {topic.name}
                         </h4>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3 flex-shrink-0">
-                      <span className="px-3 py-1 rounded-full text-xs font-medium bg-[#191E28] text-[#A4ADBA] border border-[#292F3B]">
+                      <span className="px-3 py-1 rounded-full text-xs font-medium bg-nav-subtle text-nav-muted border border-nav-line">
                         {lectureCount === undefined
                           ? "Loading..."
                           : `${lectureCount} ${lectureCount === 1 ? "lecture" : "lectures"}`}
                       </span>
-                      <ChevronRight className="w-5 h-5 text-[#A4ADBA] group-hover:text-[#75D7FF] group-hover:translate-x-0.5 transition-all" />
+                      <ChevronRight className="w-5 h-5 text-nav-muted group-hover:text-nav-accent group-hover:translate-x-0.5 transition-all" />
                     </div>
                   </div>
                 </motion.div>

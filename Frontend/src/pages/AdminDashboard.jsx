@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import QueryPanel from "../components/common/QueryPanel";
 import AcademicSessionForm from "../components/AcademicSessionForm";
 import ReferenceAudience from "../components/ReferenceAudience";
 import { useState, useMemo, useRef, useEffect } from "react";
@@ -17,7 +19,6 @@ import {
   TrendingUp,
   Check,
   Trash2,
-  Inbox,
   Clock,
   Edit2,
 } from "lucide-react";
@@ -127,16 +128,16 @@ function CreateSemesterDialog({ open, onClose, directories }) {
       >
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Academic Year</label>
-            <input aria-label="Academic year" required pattern="[0-9]{4}-[0-9]{4}"
+            <label htmlFor="field-academic-year" className="block text-xs font-semibold text-nav-muted mb-1">Academic Year</label>
+            <input id="field-academic-year" aria-label="Academic year" required pattern="[0-9]{4}-[0-9]{4}"
               value={form.academicYear}
               onChange={(e) => setForm((f) => ({ ...f, academicYear: e.target.value }))}
               className="w-full px-3.5 py-2.5 rounded-xl bg-nav-subtle border border-nav-line text-xs sm:text-sm text-nav-ink focus:outline-none focus:border-nav-accent"
              />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Target Semester</label>
-            <select
+            <label htmlFor="field-target-semester" className="block text-xs font-semibold text-nav-muted mb-1">Target Semester</label>
+            <select id="field-target-semester"
               value={form.semesterNumber}
               onChange={(e) => setForm((f) => ({ ...f, semesterNumber: Number(e.target.value) }))}
               className="w-full px-3.5 py-2.5 rounded-xl bg-nav-subtle border border-nav-line text-xs sm:text-sm text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -151,8 +152,8 @@ function CreateSemesterDialog({ open, onClose, directories }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Display Title</label>
-          <input
+          <label htmlFor="field-display-title" className="block text-xs font-semibold text-nav-muted mb-1">Display Title</label>
+          <input id="field-display-title"
             type="text"
             required
             placeholder="e.g. Autumn Semester 2025"
@@ -163,8 +164,8 @@ function CreateSemesterDialog({ open, onClose, directories }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Description (Optional)</label>
-          <textarea
+          <label htmlFor="field-description-optional" className="block text-xs font-semibold text-nav-muted mb-1">Description (Optional)</label>
+          <textarea id="field-description-optional"
             rows={2}
             value={form.description}
             onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
@@ -301,8 +302,8 @@ function EnrollStudentDialog({ open, onClose, directories }) {
             {/* Department | Target Semester | Academic Year */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
-                <select
+                <label htmlFor="field-department" className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
+                <select id="field-department"
                   value={batchForm.department}
                   onChange={(e) => setBatchForm((f) => ({ ...f, department: e.target.value }))}
                   className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -313,8 +314,8 @@ function EnrollStudentDialog({ open, onClose, directories }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-nav-muted mb-1">Target Semester</label>
-                <select
+                <label htmlFor="field-target-semester" className="block text-xs font-semibold text-nav-muted mb-1">Target Semester</label>
+                <select id="field-target-semester"
                   value={batchForm.semester}
                   onChange={(e) => setBatchForm((f) => ({ ...f, semester: Number(e.target.value) }))}
                   className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -328,8 +329,8 @@ function EnrollStudentDialog({ open, onClose, directories }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-nav-muted mb-1">Academic Year</label>
-                <input aria-label="Academic year" required pattern="[0-9]{4}-[0-9]{4}"
+                <label htmlFor="field-academic-year" className="block text-xs font-semibold text-nav-muted mb-1">Academic Year</label>
+                <input id="field-academic-year" aria-label="Academic year" required pattern="[0-9]{4}-[0-9]{4}"
                   value={batchForm.academicYear}
                   onChange={(e) => setBatchForm((f) => ({ ...f, academicYear: e.target.value }))}
                   className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -361,8 +362,8 @@ function EnrollStudentDialog({ open, onClose, directories }) {
         ) : (
           <div className="space-y-3.5">
             <div>
-              <label className="block text-xs font-semibold text-nav-muted mb-1">Select Student</label>
-              <select
+              <label htmlFor="field-select-student" className="block text-xs font-semibold text-nav-muted mb-1">Select Student</label>
+              <select id="field-select-student"
                 value={indivForm.studentId}
                 onChange={(e) => setIndivForm((f) => ({ ...f, studentId: e.target.value }))}
                 className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -378,16 +379,16 @@ function EnrollStudentDialog({ open, onClose, directories }) {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-nav-muted mb-1">Academic Year</label>
-                <input aria-label="Academic year" required pattern="[0-9]{4}-[0-9]{4}"
+                <label htmlFor="field-academic-year" className="block text-xs font-semibold text-nav-muted mb-1">Academic Year</label>
+                <input id="field-academic-year" aria-label="Academic year" required pattern="[0-9]{4}-[0-9]{4}"
                   value={indivForm.academicYear}
                   onChange={(e) => setIndivForm((f) => ({ ...f, academicYear: e.target.value }))}
                   className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
                  />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-nav-muted mb-1">Target Semester</label>
-                <select
+                <label htmlFor="field-target-semester" className="block text-xs font-semibold text-nav-muted mb-1">Target Semester</label>
+                <select id="field-target-semester"
                   value={indivForm.semester}
                   onChange={(e) => setIndivForm((f) => ({ ...f, semester: Number(e.target.value) }))}
                   className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -451,7 +452,9 @@ function EnrollStudentDialog({ open, onClose, directories }) {
           {tabIndex === 0 ? (
             <button
               type="button"
-              onClick={() => batchMutation.mutate()}
+              onClick={() => {
+                if (window.confirm(`Enroll the ${batchForm.department} batch for semester ${batchForm.semester}, academic year ${batchForm.academicYear}?`)) batchMutation.mutate();
+              }}
               disabled={batchMutation.isPending || !batchForm.department || !batchForm.academicYear}
               className="px-5 py-2 text-xs font-bold rounded-xl bg-nav-accent hover:bg-nav-accent-hover text-nav-canvas shadow-md shadow-nav-accent/20 disabled:opacity-50"
             >
@@ -622,8 +625,8 @@ function AssignFacultyDialog({ onClose, directories, onSaved, onCatalogue }) {
 
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Section</label>
-            <input
+            <label htmlFor="field-section" className="block text-xs font-semibold text-nav-muted mb-1">Section</label>
+            <input id="field-section"
               type="text"
               aria-label="Section" value={form.section}
               onChange={(e) => setForm((f) => ({ ...f, section: e.target.value.toUpperCase() }))}
@@ -632,8 +635,8 @@ function AssignFacultyDialog({ onClose, directories, onSaved, onCatalogue }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
-            <select
+            <label htmlFor="field-department" className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
+            <select id="field-department"
               aria-label="Department" value={form.department}
               onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -643,8 +646,8 @@ function AssignFacultyDialog({ onClose, directories, onSaved, onCatalogue }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Program</label>
-            <select
+            <label htmlFor="field-program" className="block text-xs font-semibold text-nav-muted mb-1">Program</label>
+            <select id="field-program"
               aria-label="Program" value={form.program}
               onChange={(e) => setForm((f) => ({ ...f, program: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -790,8 +793,8 @@ function CreateSubjectDialog({ open, onClose }) {
       >
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Subject Code</label>
-            <input
+            <label htmlFor="field-subject-code" className="block text-xs font-semibold text-nav-muted mb-1">Subject Code</label>
+            <input id="field-subject-code"
               type="text"
               required
               placeholder="e.g. CS302"
@@ -801,8 +804,8 @@ function CreateSubjectDialog({ open, onClose }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
-            <select
+            <label htmlFor="field-department" className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
+            <select id="field-department"
               value={form.department}
               onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -814,8 +817,8 @@ function CreateSubjectDialog({ open, onClose }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Subject Title</label>
-          <input
+          <label htmlFor="field-subject-title" className="block text-xs font-semibold text-nav-muted mb-1">Subject Title</label>
+          <input id="field-subject-title"
             type="text"
             required
             placeholder="e.g. Computer Networks & Protocols"
@@ -826,8 +829,8 @@ function CreateSubjectDialog({ open, onClose }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Curriculum Semester</label>
-          <select
+          <label htmlFor="field-curriculum-semester" className="block text-xs font-semibold text-nav-muted mb-1">Curriculum Semester</label>
+          <select id="field-curriculum-semester"
             value={form.semester}
             onChange={(e) => setForm((f) => ({ ...f, semester: Number(e.target.value) }))}
             className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -902,8 +905,8 @@ function CreateFacultyDialog({ open, onClose }) {
         className="space-y-3.5"
       >
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Faculty Name</label>
-          <input
+          <label htmlFor="field-faculty-name" className="block text-xs font-semibold text-nav-muted mb-1">Faculty Name</label>
+          <input id="field-faculty-name"
             type="text"
             required
             placeholder="e.g. Dr. Alan Turing"
@@ -914,8 +917,8 @@ function CreateFacultyDialog({ open, onClose }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Email</label>
-          <input
+          <label htmlFor="field-email" className="block text-xs font-semibold text-nav-muted mb-1">Email</label>
+          <input id="field-email"
             type="email"
             required
             placeholder="instructor@acadpro.edu"
@@ -929,8 +932,8 @@ function CreateFacultyDialog({ open, onClose }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
-            <select
+            <label htmlFor="field-department" className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
+            <select id="field-department"
               value={form.department}
               onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -940,8 +943,8 @@ function CreateFacultyDialog({ open, onClose }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Designation</label>
-            <input
+            <label htmlFor="field-designation" className="block text-xs font-semibold text-nav-muted mb-1">Designation</label>
+            <input id="field-designation"
               type="text"
               value={form.designation}
               onChange={(e) => setForm((f) => ({ ...f, designation: e.target.value }))}
@@ -1039,8 +1042,8 @@ function PromoteStudentDialog({ open, onClose, directories }) {
         className="space-y-3.5"
       >
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Select Student</label>
-          <select
+          <label htmlFor="field-select-student" className="block text-xs font-semibold text-nav-muted mb-1">Select Student</label>
+          <select id="field-select-student"
             required
             aria-label="Select student" value={form.studentId}
             onChange={(e) => handleStudentSelect(e.target.value)}
@@ -1204,8 +1207,8 @@ function EditStudentDialog({ student, onClose }) {
         className="space-y-3.5"
       >
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Full Name</label>
-          <input
+          <label htmlFor="field-full-name" className="block text-xs font-semibold text-nav-muted mb-1">Full Name</label>
+          <input id="field-full-name"
             type="text"
             required
             value={form.name}
@@ -1216,8 +1219,8 @@ function EditStudentDialog({ student, onClose }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">MIS / ID</label>
-            <input
+            <label htmlFor="field-mis-id" className="block text-xs font-semibold text-nav-muted mb-1">MIS / ID</label>
+            <input id="field-mis-id"
               type="text"
               required
               value={form.mis}
@@ -1226,8 +1229,8 @@ function EditStudentDialog({ student, onClose }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
-            <select
+            <label htmlFor="field-department" className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
+            <select id="field-department"
               value={form.department}
               onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -1239,8 +1242,8 @@ function EditStudentDialog({ student, onClose }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Email</label>
-          <input
+          <label htmlFor="field-email" className="block text-xs font-semibold text-nav-muted mb-1">Email</label>
+          <input id="field-email"
             type="email"
             required
             value={form.email}
@@ -1251,8 +1254,8 @@ function EditStudentDialog({ student, onClose }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Academic Year</label>
-            <select
+            <label htmlFor="field-academic-year" className="block text-xs font-semibold text-nav-muted mb-1">Academic Year</label>
+            <select id="field-academic-year"
               value={form.year}
               onChange={(e) => {
                 const y = Number(e.target.value);
@@ -1272,8 +1275,8 @@ function EditStudentDialog({ student, onClose }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Current Semester</label>
-            <select
+            <label htmlFor="field-current-semester" className="block text-xs font-semibold text-nav-muted mb-1">Current Semester</label>
+            <select id="field-current-semester"
               value={form.currentSemester}
               onChange={(e) => {
                 const s = Number(e.target.value);
@@ -1390,8 +1393,8 @@ function EditFacultyDialog({ faculty, onClose }) {
         className="space-y-3.5"
       >
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Faculty Name</label>
-          <input
+          <label htmlFor="field-faculty-name" className="block text-xs font-semibold text-nav-muted mb-1">Faculty Name</label>
+          <input id="field-faculty-name"
             type="text"
             required
             value={form.name}
@@ -1401,8 +1404,8 @@ function EditFacultyDialog({ faculty, onClose }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Email Address</label>
-          <input
+          <label htmlFor="field-email-address" className="block text-xs font-semibold text-nav-muted mb-1">Email Address</label>
+          <input id="field-email-address"
             type="email"
             required
             value={form.email}
@@ -1413,8 +1416,8 @@ function EditFacultyDialog({ faculty, onClose }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
-            <select
+            <label htmlFor="field-department" className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
+            <select id="field-department"
               value={form.department}
               onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -1424,8 +1427,8 @@ function EditFacultyDialog({ faculty, onClose }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Designation</label>
-            <input
+            <label htmlFor="field-designation" className="block text-xs font-semibold text-nav-muted mb-1">Designation</label>
+            <input id="field-designation"
               type="text"
               value={form.designation}
               onChange={(e) => setForm((f) => ({ ...f, designation: e.target.value }))}
@@ -1436,8 +1439,8 @@ function EditFacultyDialog({ faculty, onClose }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Specialization</label>
-            <input
+            <label htmlFor="field-specialization" className="block text-xs font-semibold text-nav-muted mb-1">Specialization</label>
+            <input id="field-specialization"
               type="text"
               placeholder="e.g. Machine Learning, VLSI"
               value={form.specialization}
@@ -1446,8 +1449,8 @@ function EditFacultyDialog({ faculty, onClose }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Phone Number</label>
-            <input
+            <label htmlFor="field-phone-number" className="block text-xs font-semibold text-nav-muted mb-1">Phone Number</label>
+            <input id="field-phone-number"
               type="text"
               placeholder="+91 (020) ..."
               value={form.phone}
@@ -1459,8 +1462,8 @@ function EditFacultyDialog({ faculty, onClose }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Office Location</label>
-            <input
+            <label htmlFor="field-office-location" className="block text-xs font-semibold text-nav-muted mb-1">Office Location</label>
+            <input id="field-office-location"
               type="text"
               placeholder="e.g. Block B, Room 304"
               value={form.officeLocation}
@@ -1469,8 +1472,8 @@ function EditFacultyDialog({ faculty, onClose }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Office Hours</label>
-            <input
+            <label htmlFor="field-office-hours" className="block text-xs font-semibold text-nav-muted mb-1">Office Hours</label>
+            <input id="field-office-hours"
               type="text"
               placeholder="e.g. Mon/Wed 2-4 PM"
               value={form.officeHours}
@@ -1481,8 +1484,8 @@ function EditFacultyDialog({ faculty, onClose }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Avatar Picture URL</label>
-          <input
+          <label htmlFor="field-avatar-picture-url" className="block text-xs font-semibold text-nav-muted mb-1">Avatar Picture URL</label>
+          <input id="field-avatar-picture-url"
             type="url"
             placeholder="https://..."
             value={form.avatar}
@@ -1580,8 +1583,8 @@ function EditSubjectDialog({ subject, onClose }) {
       >
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Subject Code</label>
-            <input
+            <label htmlFor="field-subject-code" className="block text-xs font-semibold text-nav-muted mb-1">Subject Code</label>
+            <input id="field-subject-code"
               type="text"
               required
               value={form.code}
@@ -1590,8 +1593,8 @@ function EditSubjectDialog({ subject, onClose }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
-            <select
+            <label htmlFor="field-department" className="block text-xs font-semibold text-nav-muted mb-1">Department</label>
+            <select id="field-department"
               value={form.department}
               onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))}
               className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -1603,8 +1606,8 @@ function EditSubjectDialog({ subject, onClose }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Subject Title</label>
-          <input
+          <label htmlFor="field-subject-title" className="block text-xs font-semibold text-nav-muted mb-1">Subject Title</label>
+          <input id="field-subject-title"
             type="text"
             required
             value={form.name}
@@ -1614,8 +1617,8 @@ function EditSubjectDialog({ subject, onClose }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-nav-muted mb-1">Curriculum Semester</label>
-          <select
+          <label htmlFor="field-curriculum-semester" className="block text-xs font-semibold text-nav-muted mb-1">Curriculum Semester</label>
+          <select id="field-curriculum-semester"
             value={form.semester}
             onChange={(e) => setForm((f) => ({ ...f, semester: Number(e.target.value) }))}
             className="w-full px-3 py-2 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
@@ -1659,11 +1662,13 @@ function EditSubjectDialog({ subject, onClose }) {
 // MAIN ADMIN DASHBOARD COMPONENT
 // ==========================================
 export default function AdminDashboard() {
-  const [openDialog, setOpenDialog] = useState(null);
+  const [params] = useSearchParams();
+  const action = params.get("action");
+  const [openDialog, setOpenDialog] = useState(["assign", "enroll"].includes(action) ? action : null);
   const [editingStudent, setEditingStudent] = useState(null);
   const [editingFaculty, setEditingFaculty] = useState(null);
   const [editingSubject, setEditingSubject] = useState(null);
-  const [activeDirectoryTab, setActiveDirectoryTab] = useState("semesters");
+  const [activeDirectoryTab, setActiveDirectoryTab] = useState("requests");
   const [searchQuery, setSearchQuery] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("ALL");
   const [allocationFacultyFilter, setAllocationFacultyFilter] = useState("ALL");
@@ -1733,10 +1738,8 @@ export default function AdminDashboard() {
   const updateSubjectRequestMutation = useMutation({
     mutationFn: ({ id, status, adminRemarks }) =>
       updateSubjectRequestStatus(id, { status, adminRemarks }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-directories"] });
-      queryClient.invalidateQueries({ queryKey: ["user-notifications"] });
-    },
+    onSuccess: () => Promise.all(["admin-directories", "user-notifications", "admin-security-logs", "admin-profile", "faculty-profile", "faculty-course-roster", "student-current-courses"].map(key =>
+      queryClient.invalidateQueries({ queryKey: [key] }))),
   });
 
 
@@ -1881,10 +1884,17 @@ export default function AdminDashboard() {
           <h1>Academic administration</h1>
           <p>{directoriesQuery.isPending ? "Loading academic session…" : directoriesQuery.isError ? "Academic session unavailable" : directories.currentSession ? directories.currentSession.academicYear + " · " + directories.currentSession.termName : "Academic session awaits setup"}</p>
           <div className="flex flex-wrap gap-3">
-            <button onClick={() => setOpenDialog("assign")}>Assign faculty</button>
             <button onClick={() => showDirectory("requests")}>Review requests{directoriesQuery.data && " (" + subjectRequestsList.filter(r => r.status === "pending").length + " pending)"}</button>
+            <button onClick={() => setOpenDialog("assign")}>Assign faculty</button>
           </div>
         </section>
+        <section className="work-panel"><h2>Pending decisions</h2><QueryPanel query={directoriesQuery}>
+          {subjectRequestsList.filter(r => r.status === "pending").slice(0,4).map(r => <article className="notice panel-heading" key={r._id}>
+            <div><code>{r.code}</code><strong>{r.name}</strong><p>{r.facultyId?.name || "Requester unrecorded"} · Semester {r.semester} · Section {r.section}</p></div>
+            <button className="action-link" onClick={() => { showDirectory("requests"); setSearchQuery(r.code); }}>Review request</button>
+          </article>)}
+          {!subjectRequestsList.some(r => r.status === "pending") && <p>No requests await review.</p>}
+        </QueryPanel></section>
         {/* Quick Operations Action Bar */}
         <div className="p-5 rounded-2xl bg-nav-surface border border-nav-line shadow-xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1966,113 +1976,62 @@ export default function AdminDashboard() {
         {/* ============================================================== */}
         {/* DIRECTORY EXPLORER TABLES */}
         {/* ============================================================== */}
-        <div ref={directoryRef} tabIndex={-1} aria-label="Academic directory" className="p-5 sm:p-6 rounded-2xl bg-nav-surface border border-nav-line shadow-2xl space-y-5">
+        <div ref={directoryRef} tabIndex={-1} aria-label="Academic directory" className="work-panel min-w-0 space-y-4">
           {activeDirectoryTab === "assignments" && assignmentNotice && <p role="status" className="text-sm font-semibold">{assignmentNotice}</p>}
-          {/* Table Header & Directory Tabs */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-nav-line">
-            <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-nav-subtle border border-nav-line">
-              <button
-                onClick={() => setActiveDirectoryTab("semesters")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeDirectoryTab === "semesters"
-                    ? "bg-nav-accent text-nav-canvas shadow-sm"
-                    : "text-nav-muted hover:text-nav-ink"
-                }`}
-              >
-                Semesters ({semestersList.length})
+          {[updateSubjectRequestMutation, deleteAssignmentMutation, deleteSemesterMutation, deleteStudentMutation, deleteFacultyMutation, deleteSubjectMutation].filter(m => m.isError).map(m =>
+            <p role="alert" key={m.submittedAt} className="text-nav-danger">{getErrorMessage(m.error)}</p>)}
+          <h2 className="text-2xl">Academic directory</h2>
+          <div className="flex gap-1 overflow-x-auto border-b border-nav-line" role="group" aria-label="Directory sections">
+            {[
+              ["semesters", "Semesters", semestersList.length],
+              ["subjects", "Subjects", subjectsList.length],
+              ["faculty", "Faculty", facultyList.length],
+              ["students", "Students", studentsList.length],
+              ["assignments", "Teaching assignments", assignmentsList.length],
+              ["requests", "Course requests", subjectRequestsList.length],
+            ].map(([key, label, count]) => (
+              <button key={key} type="button" aria-pressed={activeDirectoryTab === key}
+                onClick={() => { setActiveDirectoryTab(key); setSearchQuery(""); setDepartmentFilter("ALL"); }}
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-sm font-medium text-nav-muted hover:text-nav-ink aria-pressed:border-nav-accent aria-pressed:text-nav-accent focus-visible:-outline-offset-4">
+                {label}
+                {directoriesQuery.isSuccess && <span className="rounded-md bg-nav-subtle px-1.5 text-xs tabular-nums">{count}</span>}
               </button>
-              <button
-                onClick={() => setActiveDirectoryTab("subjects")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeDirectoryTab === "subjects"
-                    ? "bg-nav-accent text-nav-canvas shadow-sm"
-                    : "text-nav-muted hover:text-nav-ink"
-                }`}
-              >
-                Subjects ({subjectsList.length})
-              </button>
-              <button
-                onClick={() => setActiveDirectoryTab("faculty")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeDirectoryTab === "faculty"
-                    ? "bg-nav-accent text-nav-canvas shadow-sm"
-                    : "text-nav-muted hover:text-nav-ink"
-                }`}
-              >
-                Faculty ({facultyList.length})
-              </button>
-              <button
-                onClick={() => setActiveDirectoryTab("students")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeDirectoryTab === "students"
-                    ? "bg-nav-accent text-nav-canvas shadow-sm"
-                    : "text-nav-muted hover:text-nav-ink"
-                }`}
-              >
-                Students ({studentsList.length})
-              </button>
-              <button
-                onClick={() => setActiveDirectoryTab("assignments")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeDirectoryTab === "assignments"
-                    ? "bg-nav-accent text-nav-canvas shadow-sm"
-                    : "text-nav-muted hover:text-nav-ink"
-                }`}
-              >
-                Assignments ({assignmentsList.length})
-              </button>
-              <button
-                onClick={() => setActiveDirectoryTab("requests")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  activeDirectoryTab === "requests"
-                    ? "bg-nav-accent text-nav-canvas shadow-sm"
-                    : "text-nav-muted hover:text-nav-ink"
-                }`}
-              >
-                <Inbox className="w-3.5 h-3.5" />
-                <span>Course Requests</span>
-                {subjectRequestsList.filter((r) => r.status === "pending").length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-nav-accent text-nav-canvas">
-                    {subjectRequestsList.filter((r) => r.status === "pending").length}
-                  </span>
-                )}
-              </button>
-            </div>
+            ))}
+          </div>
 
-
-            {/* Filter & Search Bar */}
-            <div className="flex items-center gap-2.5">
-              <div className="relative flex-1 sm:w-64">
+          <div className="grid gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative w-full sm:max-w-xs">
                 <Search className="w-3.5 h-3.5 text-nav-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Filter records..."
+                  aria-label="Filter directory records" placeholder={activeDirectoryTab === "assignments" ? "Search by faculty or course" : `Search ${activeDirectoryTab}…`}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-nav-subtle border border-nav-line text-sm text-nav-ink focus:outline-none focus:border-nav-accent"
                 />
               </div>
 
               {(activeDirectoryTab === "subjects" || activeDirectoryTab === "students") && (
                 <select
-                  value={departmentFilter}
+                  aria-label="Filter by department" value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
+                  className="px-2.5 py-2 rounded-lg bg-nav-subtle border border-nav-line text-sm text-nav-ink focus:outline-none focus:border-nav-accent"
                 >
-                  <option value="ALL">All Depts</option>
+                  <option value="ALL">All departments</option>
                   <option value="CSE">CSE</option>
                   <option value="ECE">ECE</option>
                 </select>
               )}
 
               {activeDirectoryTab === "assignments" && (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <select
-                    value={allocationFacultyFilter}
+                    aria-label="Filter allocation by faculty" value={allocationFacultyFilter}
                     onChange={(e) => setAllocationFacultyFilter(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent max-w-[140px] truncate"
+                    className="px-2.5 py-2 rounded-lg bg-nav-subtle border border-nav-line text-sm text-nav-ink focus:outline-none focus:border-nav-accent max-w-[200px] truncate"
                   >
-                    <option value="ALL">All Instructors</option>
+                    <option value="ALL">All faculty</option>
                     {facultyList.map((f) => (
                       <option key={f._id} value={f._id}>
                         {f.name}
@@ -2081,11 +2040,11 @@ export default function AdminDashboard() {
                   </select>
 
                   <select
-                    value={allocationSemesterFilter}
+                    aria-label="Filter allocation by semester" value={allocationSemesterFilter}
                     onChange={(e) => setAllocationSemesterFilter(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
+                    className="px-2.5 py-2 rounded-lg bg-nav-subtle border border-nav-line text-sm text-nav-ink focus:outline-none focus:border-nav-accent"
                   >
-                    <option value="ALL">All Semesters</option>
+                    <option value="ALL">All semesters</option>
                     {SEMESTER_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {opt.label}
@@ -2095,11 +2054,11 @@ export default function AdminDashboard() {
 
                   {allocationYearsList.length > 0 && (
                     <select
-                      value={allocationYearFilter}
+                      aria-label="Filter allocation by year" value={allocationYearFilter}
                       onChange={(e) => setAllocationYearFilter(e.target.value)}
-                      className="px-2.5 py-1.5 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
+                      className="px-2.5 py-2 rounded-lg bg-nav-subtle border border-nav-line text-sm text-nav-ink focus:outline-none focus:border-nav-accent"
                     >
-                      <option value="ALL">All Terms</option>
+                      <option value="ALL">All years</option>
                       {allocationYearsList.map((yr) => (
                         <option key={yr} value={yr}>
                           {yr}
@@ -2112,6 +2071,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
+          <QueryPanel query={directoriesQuery}>
           {/* Table: Semesters */}
           {activeDirectoryTab === "semesters" && (
             <div className="overflow-x-auto">
@@ -2374,14 +2334,13 @@ export default function AdminDashboard() {
           {/* Table: Allocations */}
           {activeDirectoryTab === "assignments" && (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[680px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-nav-line text-nav-muted uppercase tracking-wider text-[10px]">
-                    <th className="py-3 px-4 font-bold">Assigned Faculty</th>
-                    <th className="py-3 px-4 font-bold">Course Offering</th>
-                    <th className="py-3 px-4 font-bold">Academic Term</th>
-                    <th className="py-3 px-4 font-bold">Enrolled Scholars</th>
-                    <th className="py-3 px-4 font-bold">Status</th>
+                  <tr className="border-b border-nav-line text-nav-muted bg-nav-subtle text-xs">
+                    <th className="py-3 px-4 font-bold">Faculty member</th>
+                    <th className="py-3 px-4 font-bold">Course</th>
+                    <th className="py-3 px-4 font-bold">Academic term</th>
+                    <th className="py-3 px-4 font-bold">Students</th>
                     <th className="py-3 px-4 font-bold text-right">Actions</th>
                   </tr>
                 </thead>
@@ -2393,38 +2352,30 @@ export default function AdminDashboard() {
                           {a.facultyId?.name || "Faculty Member"}
                         </div>
                         {a.facultyId?.email && (
-                          <div className="text-[11px] text-nav-muted font-mono">
+                          <div className="text-xs text-nav-muted">
                             {a.facultyId.email}
                           </div>
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-nav-accent font-bold">
+                        <div className="flex flex-col items-start gap-0.5">
+                          <span className="text-xs font-medium text-nav-muted">
                             {a.subjectId?.code}
                           </span>
                           <span className="text-nav-ink">{a.subjectId?.name}</span>
                         </div>
-                        <div className="text-[10px] text-nav-muted mt-0.5">
+                        <div className="text-xs text-nav-muted mt-0.5">
                           {a.subjectId?.department || a.department || "CSE"} • {a.program || "B.Tech"}
                         </div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="text-nav-ink font-medium">{a.academicYear}</div>
-                        <div className="text-nav-accent font-mono text-[11px]">
+                        <div className="text-nav-muted text-xs">
                           Semester {a.semester} • Sec {a.section || "A"}
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-nav-accent/10 text-nav-accent border border-nav-accent/25">
-                          <GraduationCap className="w-3.5 h-3.5" />
-                          <span>{a.enrolledCount ?? 0} Scholars</span>
-                        </span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-nav-success/15 text-nav-success border border-nav-success/30">
-                          Active Allocation
-                        </span>
+                        <span className="tabular-nums">{a.enrolledCount ?? 0}</span>
                       </td>
                       <td className="py-3 px-4 text-right">
                         <button
@@ -2434,7 +2385,7 @@ export default function AdminDashboard() {
                             const subCode = a.subjectId?.code || "Course";
                             if (
                               window.confirm(
-                                `Are you sure you want to unassign ${facName} from ${subCode} (Sem ${a.semester}, AY ${a.academicYear})?`
+                                `Are you sure you want to unassign ${facName} from ${subCode} (Sem ${a.semester}, section ${a.section}, AY ${a.academicYear})?`
                               )
                             ) {
                               deleteAssignmentMutation.mutate(a._id);
@@ -2442,7 +2393,8 @@ export default function AdminDashboard() {
                           }}
                           disabled={deleteAssignmentMutation.isPending}
                           className="p-1.5 rounded-lg text-nav-danger-ink hover:bg-nav-danger/15 border border-nav-danger/20 hover:border-nav-danger/40 transition-colors cursor-pointer"
-                          title="Remove Teaching Assignment"
+                          aria-label={`Remove ${a.subjectId?.code || "course"} assignment for ${a.facultyId?.name || "faculty member"}`}
+                          title="Remove teaching assignment"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -2451,8 +2403,8 @@ export default function AdminDashboard() {
                   ))}
                   {filteredAssignments.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="text-center py-8 text-nav-muted">
-                        No allocations match the selected criteria.
+                      <td colSpan={5} className="text-center py-8 text-nav-muted">
+                        No teaching assignments match these filters.
                       </td>
                     </tr>
                   )}
@@ -2584,7 +2536,9 @@ export default function AdminDashboard() {
             </div>
           )}
 
+          </QueryPanel>
         </div>
+        <ReferenceAudience />
       </div>
 
       {/* Management Dialogs */}
@@ -2628,7 +2582,6 @@ export default function AdminDashboard() {
           </ModalWrapper>
         )
       )}
-      <ReferenceAudience />
       <PromoteStudentDialog
         open={openDialog === "promote"}
         onClose={() => setOpenDialog(null)}

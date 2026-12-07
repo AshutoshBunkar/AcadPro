@@ -1,4 +1,4 @@
-[data-navigation-role="admin"] {
+:root {
   --admin-scheme: light;
   --nav-accent-hover: 0 85 77;
   --nav-warning: 137 84 10;
@@ -19,19 +19,19 @@
   --nav-danger-ink: 153 63 55;
 }
 
-[data-navigation-role="admin"] .portal-nav {
+[data-navigation-role] .portal-nav {
   font-family: "DM Sans", system-ui, sans-serif;
   color-scheme: var(--admin-scheme);
 }
-[data-navigation-role="admin"] .portal-nav .font-display {
+[data-navigation-role] .portal-nav .font-display {
   font-family: Spectral, Georgia, serif;
 }
-[data-navigation-role="admin"] .portal-nav :focus-visible {
+[data-navigation-role] .portal-nav :focus-visible {
   outline: 2px solid rgb(var(--nav-accent));
   outline-offset: 2px;
 }
 
-[data-navigation-role="admin"][data-theme="dark"] {
+:root[data-theme="dark"] {
   --admin-scheme: dark;
   --nav-canvas: 15 23 23;
   --nav-surface: 24 35 35;

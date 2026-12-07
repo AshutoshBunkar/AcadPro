@@ -14,6 +14,7 @@ const roles = {
 };
 
 export default function LoginPage() {
+  const { state } = useLocation();
   const [params, setParams] = useSearchParams();
   const selected = params.get("role");
   const role = Object.hasOwn(roles, selected) ? selected : "student";
@@ -24,7 +25,7 @@ export default function LoginPage() {
       <div className="auth-roles" role="group" aria-label="Sign-in role">
         {Object.entries(roles).map(([value, { label, icon: Icon }]) => (
           <button key={value} type="button" aria-pressed={role === value}
-            disabled={signingIn} onClick={() => setParams({ role: value }, { replace: true })}>
+            disabled={signingIn} onClick={() => setParams({ role: value }, { replace: true, state })}>
             <Icon size={17} aria-hidden="true" />{label}
           </button>
         ))}
@@ -46,7 +47,9 @@ function LoginForm({ role }) {
     mutationFn: active.signIn,
     onSuccess: response => {
       login(role, response.data.data);
-      navigate(DASHBOARD_PATH[role], { replace: true });
+      const from = state?.from;
+      const destination = /^\/(?!\/)/.test(from?.pathname || "") ? from.pathname + (from.search || "") + (from.hash || "") : DASHBOARD_PATH[role];
+      navigate(destination, { replace: true });
     },
   });
 

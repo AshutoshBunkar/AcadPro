@@ -46,6 +46,10 @@ const getFacultyUploadedLectures = asyncHandler(async (req, res) => {
   const { search, subjectId, topicId } = req.query;
 
   const query = { uploadedBy: facultyId };
+  if (req.query.offeringId) {
+    if (!mongoose.isObjectIdOrHexString(req.query.offeringId)) throw new ApiError(400, "Invalid offering");
+    query.offeringId = req.query.offeringId;
+  }
 
   if (topicId && topicId !== "all") {
     query.topicId = topicId;

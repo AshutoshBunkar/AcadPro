@@ -1,11 +1,11 @@
+import DestinationSearch from "./DestinationSearch";
+import { ThemeSelect } from "./WorkspaceTheme";
 import { useState, useRef, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Menu,
   Bell,
-  Moon,
-  Sun,
   User,
   LogOut,
   ChevronDown,
@@ -32,14 +32,13 @@ import {
 import { getErrorMessage } from "../../api/axios";
 
 export default function TopHeader({
-  darkMode,
-  onToggleTheme,
   setMobileOpen,
   title,
   subtitle,
 }) {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const queryClient = useQueryClient();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -80,7 +79,7 @@ export default function TopHeader({
   }, []);
 
   // Notifications Query
-  const { data: notifData, isLoading: notifLoading } = useQuery({
+  const { data: notifData, isLoading: notifLoading, isError: notifError, refetch: retryNotices } = useQuery({
     queryKey: ["user-notifications"],
     queryFn: getNotifications,
     select: (res) => res.data?.data,
@@ -197,10 +196,10 @@ export default function TopHeader({
     <header className="portal-nav sticky top-0 z-30 h-16 bg-nav-canvas/85 backdrop-blur-xl border-b border-nav-line transition-all">
       <div className="flex items-center justify-between h-full px-4 sm:px-6 lg:px-8">
         {/* Left Side: Mobile Menu Button + Breadcrumb/Page Title */}
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           <button
             onClick={() => setMobileOpen(true)}
-            className="md:hidden p-2 rounded-xl text-nav-muted hover:text-nav-ink hover:bg-nav-subtle transition-colors focus-visible:ring-2 focus-visible:ring-nav-accent"
+            className="lg:hidden p-2 rounded-xl text-nav-muted hover:text-nav-ink hover:bg-nav-subtle transition-colors focus-visible:ring-2 focus-visible:ring-nav-accent"
             aria-label="Open mobile menu"
           >
             <Menu className="w-5 h-5" />
@@ -209,26 +208,25 @@ export default function TopHeader({
           {/* Mobile brand when sidebar is hidden */}
           <Link
             to={DASHBOARD_PATH[role] || "/login"}
-            className="md:hidden flex items-center gap-2"
+            aria-label="AcadPro dashboard" className="lg:hidden flex shrink-0 items-center gap-2"
           >
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-nav-accent/25 to-nav-highlight/25 border border-nav-accent/40 flex items-center justify-center text-nav-accent">
               <GraduationCap className="w-4 h-4 text-nav-accent" />
             </div>
-            <span className="font-display font-extrabold text-lg tracking-tight text-nav-ink">
+            <span className="hidden min-[420px]:inline whitespace-nowrap font-display font-extrabold text-lg tracking-tight text-nav-ink">
               Acad<span className="text-nav-accent">Pro</span>
             </span>
           </Link>
 
           {/* Desktop Title & Section */}
-          <div className="hidden md:block min-w-0">
+          <div className="hidden lg:block min-w-0">
             {title ? (
               <div>
-                <h1 className="text-sm font-bold text-nav-ink tracking-tight">
-                  {title}
-                </h1>
-                {subtitle && (
-                  <p className="text-[11px] text-nav-muted truncate">{subtitle}</p>
-                )}
+                <nav aria-label="Breadcrumb" className="text-xs text-nav-muted">
+                  {pathname !== DASHBOARD_PATH[role] && <><Link to={DASHBOARD_PATH[role]}>Dashboard</Link> / </>}
+                  <span aria-current="page" className="font-semibold text-nav-ink">{title}</span>
+                </nav>
+                {subtitle && <p className="text-[11px] text-nav-muted truncate">{subtitle}</p>}
               </div>
             ) : (
               <div className="flex items-center gap-2 text-xs text-nav-muted">
@@ -250,13 +248,8 @@ export default function TopHeader({
 
         {/* Right Side: Campus Badge + Notifications + User Menu */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {role === ROLES.ADMIN && (
-            <button type="button" onClick={onToggleTheme} aria-label="Dark mode"
-              aria-pressed={darkMode} title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-              className="grid h-11 w-11 place-items-center rounded-xl text-nav-accent hover:bg-nav-subtle focus-visible:ring-2 focus-visible:ring-nav-accent">
-              {darkMode ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
-            </button>
-          )}
+          <DestinationSearch role={role} />
+          <ThemeSelect />
           {/* Notification Bell */}
           <div className="relative" ref={notifRef}>
             <button
@@ -376,7 +369,7 @@ export default function TopHeader({
                       <div className="w-5 h-5 mx-auto border-2 border-nav-accent border-t-transparent rounded-full animate-spin"></div>
                       <p>Loading notifications...</p>
                     </div>
-                  ) : notifications.length === 0 ? (
+                  ) : notifError ? <button onClick={() => retryNotices()}>Could not load notices. Retry</button> : notifications.length === 0 ? (
                     /* Clean Empty State */
                     <div className="p-8 text-center space-y-2.5">
                       <div className="w-10 h-10 mx-auto rounded-2xl bg-nav-subtle border border-nav-line flex items-center justify-center text-nav-accent">
@@ -488,7 +481,7 @@ export default function TopHeader({
               <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-nav-accent/25 to-nav-highlight/25 border border-nav-accent/40 flex items-center justify-center text-nav-accent font-bold text-xs flex-shrink-0">
                 {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
               </div>
-              <span className="hidden md:block text-xs font-semibold text-nav-ink max-w-[120px] truncate">
+              <span className="hidden lg:block text-xs font-semibold text-nav-ink max-w-[120px] truncate">
                 {user?.name || "My Account"}
               </span>
               <ChevronDown className="w-3.5 h-3.5 text-nav-muted" />
@@ -515,6 +508,7 @@ export default function TopHeader({
                   </div>
                 </div>
 
+                {role === ROLES.STUDENT && <Link className="block p-2 text-nav-accent" to="/student/profile">Student profile</Link>}
                 {/* Quick Links */}
                 <div className="space-y-1">
                   {role === ROLES.FACULTY && (
@@ -544,7 +538,7 @@ export default function TopHeader({
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-nav-muted hover:text-nav-ink hover:bg-nav-subtle transition-colors"
                     >
                       <Shield className="w-4 h-4 text-nav-accent" />
-                      <span>Admin Security Credentials</span>
+                      <span>Administrator profile</span>
                     </Link>
                   )}
                 </div>

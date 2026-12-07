@@ -248,7 +248,7 @@ AcadPro/
 
 ### Run the local synthetic demo
 
-From the repository root, install the dependencies and build the demo once.
+Place the sample lecture MP4 at `.acadpro-media/demo-source.mp4` in the repository root, or set `DEMO_VIDEO_PATH` to its full path. Then install the dependencies and build the demo from the repository root.
 
 ```bash
 npm ci --prefix Frontend
@@ -259,9 +259,15 @@ npm --prefix Backend run demo
 
 If `mongod` is outside `PATH`, set `MONGOD_BIN` to its full executable path before starting the demo. The demo runs at `http://localhost:4180` and starts a disposable local replica set, private media directory, and simulated inbox. Use `Ctrl+C` to stop it. Fixture data is discarded when it shuts down.
 
-1. Open `/signup` and request activation for MIS `0001` and `demo.student@iiitp.ac.in`. Open `/demo-inbox`, select the newest link, set a password, and sign in. The student's Current tab should show Programming Basics (`CS101`).
-2. In a separate browser profile, sign in as `faculty@example.test` using `Fixture-only-pass42`. In Upload Lecture, select `CS101`, choose Getting started, and publish a short MP4. Refresh the student dashboard and play the recording.
-3. Sign in as `admin@example.test` using `Fixture-only-pass42`. Preview and confirm a promotion for Demo Student to semester 3. Refresh the student dashboard to see Data Structures (`CS301`) in Current and the recording under Archived.
+All seeded accounts use `123456`. The demo includes CSE and ECE students in semesters 1, 3, 5, and 7, with completed offerings for returning students.
+
+| Role | Example login | What to test |
+| --- | --- | --- |
+| Student | `rhea.patel@example.test` (MIS `202501001`) | Current Data Structures, archived Object-Oriented Programming, and reference lectures from semester 5 |
+| Faculty | `arjun.kulkarni@example.test` | Course rosters, lecture upload, and a replied-to Graph Traversal discussion in the Data Structures course |
+| Admin | `admin@example.test` | Approve the pending RF Circuit Design request, review audit history, or preview a student promotion |
+
+To test activation separately, sign up with an unused `example.test` address and open the verification link in `/demo-inbox`.
 
 ### 1. Clone the Repository
 ```bash

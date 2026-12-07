@@ -58,6 +58,12 @@ const facultySchema = new mongoose.Schema(
       default: "",
     },
 
+    qualifications: { type: String, trim: true, maxlength: 1200 },
+    experience: { type: String, trim: true, maxlength: 1200 },
+    researchInterests: { type: String, trim: true, maxlength: 1200 },
+    publications: { type: String, trim: true, maxlength: 1200 },
+    scholarUrl: { type: String, trim: true, maxlength: 2048 },
+    professionalUrl: { type: String, trim: true, maxlength: 2048 },
     avatar: {
       type: String,
       trim: true,

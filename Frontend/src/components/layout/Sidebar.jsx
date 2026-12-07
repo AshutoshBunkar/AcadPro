@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -32,16 +32,17 @@ export default function Sidebar({
     setMobileOpen(false);
   }, [location.pathname, setMobileOpen]);
 
-  // Handle escape key to close mobile drawer
+  const drawer = useRef(null);
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && mobileOpen) {
-        setMobileOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileOpen, setMobileOpen]);
+    if (mobileOpen) drawer.current?.showModal();
+    else drawer.current?.close();
+  }, [mobileOpen]);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [setMobileOpen]);
 
   const handleLogout = () => {
     logout();
@@ -65,7 +66,7 @@ export default function Sidebar({
               label: "Security & Profile",
               path: "/admin/profile",
               icon: Shield,
-              description: "Audit logs & master keys",
+              description: "Account details and audit logs",
             },
           ],
         },
@@ -93,8 +94,6 @@ export default function Sidebar({
               label: "Upload Lecture",
               path: "/faculty/upload",
               icon: Upload,
-              badge: "New",
-              badgeColor: "neon",
               description: "Publish video material",
             },
             {
@@ -113,12 +112,8 @@ export default function Sidebar({
       {
         title: "Academic Hub",
         items: [
-          {
-            label: "Course Library",
-            path: "/dashboard",
-            icon: LayoutDashboard,
-            description: "Current & archived semesters",
-          },
+          { label: "Course library", path: "/dashboard", icon: LayoutDashboard, description: "Current and archived courses" },
+          { label: "Student profile", path: "/student/profile", icon: User, description: "Identity and enrollment history" },
         ],
       },
     ];
@@ -232,7 +227,7 @@ export default function Sidebar({
         {/* Close button for mobile drawer */}
         <button
           onClick={() => setMobileOpen(false)}
-          className="md:hidden p-1.5 rounded-lg text-nav-muted hover:text-nav-ink hover:bg-nav-subtle transition-colors"
+          className="lg:hidden p-1.5 rounded-lg text-nav-muted hover:text-nav-ink hover:bg-nav-subtle transition-colors"
           aria-label="Close navigation drawer"
         >
           <X className="w-5 h-5" />
@@ -338,7 +333,7 @@ export default function Sidebar({
         {/* Desktop Collapse Toggle Button */}
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="hidden md:flex w-full items-center justify-center gap-2 py-1.5 px-2 rounded-lg text-xs font-medium text-nav-muted hover:text-nav-ink hover:bg-nav-subtle transition-colors border border-transparent hover:border-nav-line"
+          className="hidden lg:flex w-full items-center justify-center gap-2 py-1.5 px-2 rounded-lg text-xs font-medium text-nav-muted hover:text-nav-ink hover:bg-nav-subtle transition-colors border border-transparent hover:border-nav-line"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? (
@@ -358,36 +353,20 @@ export default function Sidebar({
     <>
       {/* Desktop Sticky Sidebar */}
       <aside
-        className={`hidden md:block fixed left-0 top-0 bottom-0 z-40 transition-all duration-300 ease-in-out ${
+        className={`hidden lg:block fixed left-0 top-0 bottom-0 z-40 transition-all duration-300 ease-in-out ${
           collapsed ? "w-20" : "w-64"
         }`}
       >
         {sidebarContent(collapsed)}
       </aside>
 
-      {/* Mobile Drawer (Responsive slide-out) */}
-      <div
-        className={`md:hidden fixed inset-0 z-50 transition-visibility duration-300 ${
-          mobileOpen ? "visible" : "invisible"
-        }`}
-      >
-        {/* Backdrop overlay */}
-        <div
-          onClick={() => setMobileOpen(false)}
-          className={`fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ${
-            mobileOpen ? "opacity-100" : "opacity-0"
-          }`}
-        />
-
-        {/* Drawer slide-in container */}
-        <div
-          className={`fixed left-0 top-0 bottom-0 w-72 max-w-[85vw] shadow-2xl transition-transform duration-300 ease-out z-10 ${
-            mobileOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
-          {sidebarContent(false)}
-        </div>
-      </div>
+      <dialog ref={drawer} className="mobile-navigation" aria-label="Workspace navigation"
+        onClose={() => setMobileOpen(false)}
+        onClick={event => {
+          if (event.target === drawer.current && event.clientX > drawer.current.getBoundingClientRect().right) setMobileOpen(false);
+        }}>
+        {sidebarContent(false)}
+      </dialog>
     </>
   );
 }

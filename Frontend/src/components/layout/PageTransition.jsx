@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 const variants = {
   initial: { opacity: 0, y: 12 },
@@ -7,6 +7,8 @@ const variants = {
 };
 
 export default function PageTransition({ children }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div>{children}</div>;
   return (
     <motion.div
       initial="initial"

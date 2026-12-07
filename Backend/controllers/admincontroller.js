@@ -138,43 +138,6 @@ const getAdminProfile = asyncHandler(async (req, res) => {
 
   const currentSession = await AcademicSession.findOne();
 
-  // Seed baseline audit logs if fresh
-  const logCount = await AuditLog.countDocuments();
-  if (logCount === 0) {
-    await AuditLog.create([
-      {
-        action: "PRIVILEGED_ACCESS_VERIFIED",
-        category: "AUTH",
-        details: `Super Admin credential token verified for ${admin.email}`,
-        actor: admin.name || "Sarah Connor",
-        actorEmail: admin.email,
-        ipAddress: "192.168.1.104",
-        severity: "INFO",
-        status: "SUCCESS",
-      },
-      {
-        action: "RBAC_POLICY_AUDIT",
-        category: "RBAC",
-        details: "Automated RBAC role boundary enforcement check passed across all endpoints",
-        actor: "System Sentinel",
-        actorEmail: "security@acadpro.edu",
-        ipAddress: "127.0.0.1",
-        severity: "INFO",
-        status: "SUCCESS",
-      },
-      {
-        action: "SESSION_ROTATION",
-        category: "SESSION",
-        details: "Academic calendar session synced with institutional semester calendar",
-        actor: admin.name || "Sarah Connor",
-        actorEmail: admin.email,
-        ipAddress: "192.168.1.104",
-        severity: "INFO",
-        status: "SUCCESS",
-      },
-    ]);
-  }
-
   const recentLogs = await AuditLog.find().sort({ createdAt: -1 }).limit(10);
 
   // Compute pending items (unassigned subjects or pending tasks)

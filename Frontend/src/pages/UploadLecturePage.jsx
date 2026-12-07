@@ -23,10 +23,9 @@ export default function UploadLecturePage() {
   const location = useLocation();
   const queryClient = useQueryClient();
 
-  const [selectedOffering, setSelectedOffering] = useState("");
+  const [selectedOffering, setSelectedOffering] = useState(location.state?.offeringId || "");
   const [progress, setProgress] = useState(0);
-  const [topicId, setTopicId] = useState("");
-  const [topicIdResetFor, setTopicIdResetFor] = useState(location.state?.subjectId || "");
+  const [topicId, setTopicId] = useState(location.state?.topicId || "");
   const [creatingTopic, setCreatingTopic] = useState(location.state?.mode === "topic");
   const [newTopicName, setNewTopicName] = useState("");
   const [newTopicOrder, setNewTopicOrder] = useState("");
@@ -43,7 +42,7 @@ export default function UploadLecturePage() {
   });
 
   const offerings = profileQuery.data?.activeAssignments || [];
-  const offering = offerings.find(a => a._id === selectedOffering) || (!selectedOffering && offerings.find(a => a.subjectId?._id === location.state?.subjectId));
+  const offering = offerings.find(a => a._id === selectedOffering);
   const subjectId = offering?.subjectId?._id || "";
 
   const topicsQuery = useQuery({
@@ -54,12 +53,6 @@ export default function UploadLecturePage() {
   });
 
   const topics = topicsQuery.data || [];
-
-  // Reset the selected topic whenever the subject changes
-  if (subjectId !== topicIdResetFor) {
-    setTopicIdResetFor(subjectId);
-    setTopicId("");
-  }
 
   const createTopicMutation = useMutation({
     mutationFn: () =>
@@ -106,7 +99,7 @@ export default function UploadLecturePage() {
       setFormError("Please select a subject.");
       return;
     }
-    if (!topicId) {
+    if (!topics.some(topic => topic._id === topicId)) {
       setFormError("Please select an existing topic or create a new topic first.");
       return;
     }
@@ -137,22 +130,22 @@ export default function UploadLecturePage() {
     >
       <div className="max-w-3xl mx-auto space-y-6">
         {/* Navigation Breadcrumbs */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#292F3B]">
+        <div className="flex items-center justify-between pb-4 border-b border-nav-line">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate("/faculty/dashboard")}
-              className="p-2 rounded-xl bg-[#11141B] hover:bg-[#191E28] border border-[#292F3B] text-[#A4ADBA] hover:text-[#F5F3EF] transition-colors focus-visible:ring-2 focus-visible:ring-[#75D7FF]"
+              className="p-2 rounded-xl bg-nav-surface hover:bg-nav-subtle border border-nav-line text-nav-muted hover:text-nav-ink transition-colors focus-visible:ring-2 focus-visible:ring-nav-accent"
               aria-label="Back to dashboard"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#A4ADBA]">Faculty Hub</span>
-                <span className="text-xs text-[#292F3B]">/</span>
-                <span className="text-xs font-semibold text-[#75D7FF]">Upload</span>
+                <span className="text-xs text-nav-muted">Faculty Hub</span>
+                <span className="text-xs text-nav-line">/</span>
+                <span className="text-xs font-semibold text-nav-accent">Upload</span>
               </div>
-              <h2 className="text-lg font-bold text-[#F5F3EF] tracking-tight">
+              <h2 className="text-lg font-bold text-nav-ink tracking-tight">
                 Publish New Video Lecture
               </h2>
             </div>
@@ -161,22 +154,22 @@ export default function UploadLecturePage() {
 
         {/* Success Alert */}
         {successMessage && (
-          <div className="p-4 rounded-2xl bg-[#10B981]/15 border border-[#10B981]/30 text-[#6EE7B7] text-xs flex flex-wrap items-center justify-between gap-3 animate-in fade-in">
+          <div className="p-4 rounded-2xl bg-nav-success/15 border border-nav-success/30 text-nav-success-ink text-xs flex flex-wrap items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-5 h-5 text-[#10B981] flex-shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-nav-success flex-shrink-0" />
               <span className="font-semibold">{successMessage}</span>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => navigate("/faculty/lectures")}
-                className="px-3 py-1.5 rounded-lg bg-[#10B981] text-[#08090D] font-bold text-xs flex items-center gap-1 hover:bg-[#34D399] transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-nav-success text-nav-canvas font-bold text-xs flex items-center gap-1 hover:bg-[#34D399] transition-all cursor-pointer"
               >
                 <span>View in My Lectures</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => setSuccessMessage("")}
-                className="p-1 hover:text-white"
+                className="p-1 hover:text-nav-ink"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -186,8 +179,8 @@ export default function UploadLecturePage() {
 
         {/* Error Alert */}
         {(formError || uploadMutation.isError || createTopicMutation.isError) && (
-          <div className="p-4 rounded-2xl bg-[#F43F5E]/15 border border-[#F43F5E]/30 text-[#FDA4AF] text-xs flex items-center gap-2.5 animate-in fade-in">
-            <AlertCircle className="w-5 h-5 text-[#F43F5E] flex-shrink-0" />
+          <div className="p-4 rounded-2xl bg-nav-danger/15 border border-nav-danger/30 text-nav-danger-ink text-xs flex items-center gap-2.5 animate-in fade-in">
+            <AlertCircle className="w-5 h-5 text-nav-danger flex-shrink-0" />
             <span>
               {formError ||
                 getErrorMessage(uploadMutation.error || createTopicMutation.error)}
@@ -196,18 +189,18 @@ export default function UploadLecturePage() {
         )}
 
         {/* Main Upload Card */}
-        <div className="bg-[#11141B] border border-[#292F3B] rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <div className="bg-nav-surface border border-nav-line rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
           <form onSubmit={handleUpload} className="space-y-5">
             {/* Subject Selector */}
             <div>
-              <label className="block text-xs font-semibold text-[#A4ADBA] mb-1.5">
+              <label className="block text-xs font-semibold text-nav-muted mb-1.5">
                 Target Subject / Course
               </label>
               <select
                 aria-label="Course offering" value={offering?._id || ""}
-                onChange={(e) => setSelectedOffering(e.target.value)}
+                onChange={e => { setSelectedOffering(e.target.value); setTopicId(""); }}
                 required
-                className="w-full px-4 py-2.5 rounded-xl bg-[#191E28] border border-[#292F3B] text-sm text-[#F5F3EF] focus:outline-none focus:border-[#75D7FF] transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-nav-subtle border border-nav-line text-sm text-nav-ink focus:outline-none focus:border-nav-accent transition-all"
               >
                 <option value="">-- Choose Assigned Subject --</option>
                 {offerings.map((a) => (
@@ -220,15 +213,15 @@ export default function UploadLecturePage() {
 
             {/* Topic Selection or Inline Creation */}
             {subjectId && (
-              <div className="p-4 rounded-xl bg-[#191E28]/60 border border-[#292F3B] space-y-3">
+              <div className="p-4 rounded-xl bg-nav-subtle/60 border border-nav-line space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#A4ADBA]">
+                  <label className="text-xs font-semibold text-nav-muted">
                     Curriculum Topic / Module
                   </label>
                   <button
                     type="button"
                     onClick={() => setCreatingTopic(!creatingTopic)}
-                    className="text-xs font-semibold text-[#75D7FF] hover:text-[#A8E7FF] flex items-center gap-1 transition-colors"
+                    className="text-xs font-semibold text-nav-accent hover:text-nav-accent-hover flex items-center gap-1 transition-colors"
                   >
                     {creatingTopic ? "Choose existing topic" : "+ Create new topic"}
                   </button>
@@ -243,7 +236,7 @@ export default function UploadLecturePage() {
                           placeholder="Topic Name (e.g. Dynamic Programming)"
                           aria-label="Topic name" value={newTopicName}
                           onChange={(e) => setNewTopicName(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl bg-[#11141B] border border-[#292F3B] text-xs text-[#F5F3EF] focus:outline-none focus:border-[#75D7FF]"
+                          className="w-full px-3.5 py-2 rounded-xl bg-nav-surface border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
                         />
                       </div>
                       <div>
@@ -252,7 +245,7 @@ export default function UploadLecturePage() {
                           placeholder="Order / Unit (e.g. 1)"
                           aria-label="Topic order" value={newTopicOrder}
                           onChange={(e) => setNewTopicOrder(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl bg-[#11141B] border border-[#292F3B] text-xs text-[#F5F3EF] focus:outline-none focus:border-[#75D7FF]"
+                          className="w-full px-3.5 py-2 rounded-xl bg-nav-surface border border-nav-line text-xs text-nav-ink focus:outline-none focus:border-nav-accent"
                         />
                       </div>
                     </div>
@@ -260,7 +253,7 @@ export default function UploadLecturePage() {
                       type="button"
                       onClick={handleCreateTopic}
                       disabled={createTopicMutation.isPending}
-                      className="px-4 py-2 rounded-xl text-xs font-bold bg-[#FF3D9A] hover:bg-[#FF66AE] text-white shadow-md disabled:opacity-50 transition-all flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-nav-highlight hover:bg-[#FF66AE] text-nav-ink shadow-md disabled:opacity-50 transition-all flex items-center gap-1.5"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{createTopicMutation.isPending ? "Creating Topic..." : "Save Topic"}</span>
@@ -271,7 +264,7 @@ export default function UploadLecturePage() {
                     aria-label="Topic" value={topicId}
                     onChange={(e) => setTopicId(e.target.value)}
                     required
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#11141B] border border-[#292F3B] text-xs sm:text-sm text-[#F5F3EF] focus:outline-none focus:border-[#75D7FF] transition-all"
+                    className="w-full px-4 py-2.5 rounded-xl bg-nav-surface border border-nav-line text-xs sm:text-sm text-nav-ink focus:outline-none focus:border-nav-accent transition-all"
                   >
                     <option value="">-- Choose Existing Topic --</option>
                     {topics.map((t) => (
@@ -286,7 +279,7 @@ export default function UploadLecturePage() {
 
             {/* Lecture Title */}
             <div>
-              <label className="block text-xs font-semibold text-[#A4ADBA] mb-1.5">
+              <label className="block text-xs font-semibold text-nav-muted mb-1.5">
                 Lecture Title
               </label>
               <input
@@ -295,13 +288,13 @@ export default function UploadLecturePage() {
                 placeholder="e.g. Lecture 04: Bellman-Ford & Shortest Paths"
                 aria-label="Lecture title" value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#191E28] border border-[#292F3B] text-sm text-[#F5F3EF] placeholder-[#A4ADBA]/50 focus:outline-none focus:border-[#75D7FF] focus:ring-1 focus:ring-[#75D7FF] transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-nav-subtle border border-nav-line text-sm text-nav-ink placeholder-nav-muted/50 focus:outline-none focus:border-nav-accent focus:ring-1 focus:ring-nav-accent transition-all"
               />
             </div>
 
             {/* Description */}
             <div>
-              <label className="block text-xs font-semibold text-[#A4ADBA] mb-1.5">
+              <label className="block text-xs font-semibold text-nav-muted mb-1.5">
                 Lecture Notes & Summary (Optional)
               </label>
               <textarea
@@ -309,16 +302,16 @@ export default function UploadLecturePage() {
                 placeholder="Key concepts discussed, reading assignments, and textbook chapter references..."
                 aria-label="Lecture notes" value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-[#191E28] border border-[#292F3B] text-sm text-[#F5F3EF] placeholder-[#A4ADBA]/50 focus:outline-none focus:border-[#75D7FF] focus:ring-1 focus:ring-[#75D7FF] transition-all resize-y"
+                className="w-full px-4 py-2.5 rounded-xl bg-nav-subtle border border-nav-line text-sm text-nav-ink placeholder-nav-muted/50 focus:outline-none focus:border-nav-accent focus:ring-1 focus:ring-nav-accent transition-all resize-y"
               />
             </div>
 
             {/* Video File Upload Dropzone */}
             <div>
-              <label className="block text-xs font-semibold text-[#A4ADBA] mb-1.5">
+              <label className="block text-xs font-semibold text-nav-muted mb-1.5">
                 Video Media File
               </label>
-              <div className="relative border-2 border-dashed border-[#292F3B] hover:border-[#75D7FF]/50 rounded-2xl p-6 text-center bg-[#191E28]/40 hover:bg-[#191E28]/70 transition-all cursor-pointer">
+              <div className="relative border-2 border-dashed border-nav-line hover:border-nav-accent/50 rounded-2xl p-6 text-center bg-nav-subtle/40 hover:bg-nav-subtle/70 transition-all cursor-pointer">
                 <input
                   aria-label="Lecture video" type="file"
                   accept="video/*"
@@ -326,26 +319,26 @@ export default function UploadLecturePage() {
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
                 <div className="space-y-2 pointer-events-none">
-                  <div className="w-12 h-12 mx-auto rounded-2xl bg-[#11141B] border border-[#292F3B] flex items-center justify-center text-[#75D7FF]">
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-nav-surface border border-nav-line flex items-center justify-center text-nav-accent">
                     {videoFile ? (
-                      <FileVideo className="w-6 h-6 text-[#10B981]" />
+                      <FileVideo className="w-6 h-6 text-nav-success" />
                     ) : (
-                      <Upload className="w-6 h-6 text-[#75D7FF]" />
+                      <Upload className="w-6 h-6 text-nav-accent" />
                     )}
                   </div>
                   {videoFile ? (
                     <div>
-                      <p className="text-sm font-bold text-[#F5F3EF]">{videoFile.name}</p>
-                      <p className="text-xs text-[#10B981] mt-0.5 font-medium">
+                      <p className="text-sm font-bold text-nav-ink">{videoFile.name}</p>
+                      <p className="text-xs text-nav-success mt-0.5 font-medium">
                         {(videoFile.size / (1024 * 1024)).toFixed(2)} MB • Ready to upload
                       </p>
                     </div>
                   ) : (
                     <div>
-                      <p className="text-sm font-semibold text-[#F5F3EF]">
+                      <p className="text-sm font-semibold text-nav-ink">
                         Click or drag & drop video recording here
                       </p>
-                      <p className="text-xs text-[#A4ADBA] mt-0.5">
+                      <p className="text-xs text-nav-muted mt-0.5">
                         MP4, WEBM, or MKV • Max 500 MB
                       </p>
                     </div>
@@ -358,11 +351,11 @@ export default function UploadLecturePage() {
             <button
               type="submit"
               disabled={uploadMutation.isPending}
-              className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-gradient-to-r from-[#75D7FF] to-[#258BC4] hover:from-[#A8E7FF] hover:to-[#75D7FF] text-[#08090D] shadow-lg shadow-[#75D7FF]/20 flex items-center justify-center gap-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#75D7FF]"
+              className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-gradient-to-r from-nav-accent to-nav-accent hover:from-nav-accent-hover hover:to-nav-accent text-nav-canvas shadow-lg shadow-nav-accent/20 flex items-center justify-center gap-2 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-nav-accent"
             >
               {uploadMutation.isPending ? (
                 <>
-                  <span className="w-4 h-4 border-2 border-[#08090D] border-t-transparent rounded-full animate-spin"></span>
+                  <span className="w-4 h-4 border-2 border-nav-canvas border-t-transparent rounded-full animate-spin"></span>
                   <span>{progress < 100 ? "Uploading " + progress + "%" : "Publishing recording…"}</span>
                 </>
               ) : (

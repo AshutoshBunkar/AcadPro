@@ -1,5 +1,6 @@
 import { apiBase } from "../api/axios";
-import { useRef, useState } from "react";
+import { lastLectureKey } from "../utils/lastLecture";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -46,8 +47,8 @@ function VideoPlayer({ lecture }) {
   };
 
   return (
-    <div className="rounded-2xl bg-[#11141B] border border-[#292F3B] p-3 sm:p-4 shadow-2xl">
-      <div className="relative aspect-video rounded-xl overflow-hidden bg-black border border-[#292F3B]">
+    <div className="rounded-2xl bg-nav-surface border border-nav-line p-3 sm:p-4 shadow-2xl">
+      <div className="relative aspect-video rounded-xl overflow-hidden bg-black border border-nav-line">
         <video
           ref={videoRef}
           crossOrigin={lecture.mediaType ? "use-credentials" : undefined}
@@ -61,21 +62,21 @@ function VideoPlayer({ lecture }) {
 
       {/* Video Controls Bar */}
       <div className="flex items-center justify-between mt-3 px-1 text-xs">
-        <div className="flex items-center gap-2 text-[#A4ADBA]">
-          <Sparkles className="w-4 h-4 text-[#75D7FF]" />
+        <div className="flex items-center gap-2 text-nav-muted">
+          <Sparkles className="w-4 h-4 text-nav-accent" />
           <span>High-definition institutional stream</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="quality-select" className="text-xs text-[#A4ADBA] font-medium flex items-center gap-1">
-            <Settings className="w-3.5 h-3.5 text-[#75D7FF]" />
+          <label htmlFor="quality-select" className="text-xs text-nav-muted font-medium flex items-center gap-1">
+            <Settings className="w-3.5 h-3.5 text-nav-accent" />
             <span>Resolution:</span>
           </label>
           <select
             id="quality-select"
             value={quality}
             onChange={handleQualityChange}
-            className="px-2.5 py-1 rounded-lg bg-[#191E28] border border-[#292F3B] text-xs font-semibold text-[#F5F3EF] focus:outline-none focus:border-[#75D7FF]"
+            className="px-2.5 py-1 rounded-lg bg-nav-subtle border border-nav-line text-xs font-semibold text-nav-ink focus:outline-none focus:border-nav-accent"
           >
             {QUALITY_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -104,23 +105,23 @@ function CommentItem({ comment, canReply, onReply, isReplying }) {
   };
 
   return (
-    <div className="p-4 rounded-xl bg-[#191E28]/60 border border-[#292F3B] space-y-3">
+    <div className="p-4 rounded-xl bg-nav-subtle/60 border border-nav-line space-y-3">
       {/* Student Question Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#11141B] border border-[#292F3B] flex items-center justify-center text-[#75D7FF] text-xs font-bold flex-shrink-0">
+          <div className="w-8 h-8 rounded-full bg-nav-surface border border-nav-line flex items-center justify-center text-nav-accent text-xs font-bold flex-shrink-0">
             {comment.studentId?.name ? comment.studentId.name.charAt(0).toUpperCase() : "S"}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#F5F3EF]">
+              <span className="text-xs font-semibold text-nav-ink">
                 {comment.studentId?.name || "Student"}
               </span>
-              <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#75D7FF]/10 text-[#75D7FF] font-medium">
+              <span className="text-[10px] px-1.5 py-0.2 rounded bg-nav-accent/10 text-nav-accent font-medium">
                 Student
               </span>
             </div>
-            <span className="text-[10px] text-[#A4ADBA]">
+            <span className="text-[10px] text-nav-muted">
               {formatDate(comment.createdAt)}
             </span>
           </div>
@@ -129,7 +130,7 @@ function CommentItem({ comment, canReply, onReply, isReplying }) {
         {canReply && (
           <button
             onClick={() => setOpen(!open)}
-            className="text-xs font-semibold text-[#75D7FF] hover:text-[#A8E7FF] transition-colors cursor-pointer"
+            className="text-xs font-semibold text-nav-accent hover:text-nav-accent-hover transition-colors cursor-pointer"
           >
             {open ? "Cancel" : hasReply ? "Add Follow-up Reply" : "Reply as Faculty"}
           </button>
@@ -137,7 +138,7 @@ function CommentItem({ comment, canReply, onReply, isReplying }) {
       </div>
 
       {/* Question Text */}
-      <p className="text-xs sm:text-sm text-[#F5F3EF] leading-relaxed pl-10">
+      <p className="text-xs sm:text-sm text-nav-ink leading-relaxed pl-10">
         {comment.text || comment.comment}
       </p>
 
@@ -147,25 +148,25 @@ function CommentItem({ comment, canReply, onReply, isReplying }) {
           {replies.map((reply, idx) => (
             <div
               key={reply._id || idx}
-              className="p-3 rounded-xl bg-[#11141B] border-l-2 border-[#FF3D9A] border-t border-r border-b border-[#292F3B] space-y-1.5"
+              className="p-3 rounded-xl bg-nav-surface border-l-2 border-nav-highlight border-t border-r border-b border-nav-line space-y-1.5"
             >
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#FF3D9A]/20 flex items-center justify-center text-[#FF3D9A] text-[10px] font-bold">
+                  <span className="w-5 h-5 rounded-full bg-nav-highlight/20 flex items-center justify-center text-nav-highlight text-[10px] font-bold">
                     F
                   </span>
-                  <span className="font-semibold text-[#FF3D9A] text-xs">
+                  <span className="font-semibold text-nav-highlight text-xs">
                     {reply.facultyId?.name || "Faculty Instructor"}
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#FF3D9A]/15 text-[#FF3D9A] font-bold uppercase">
+                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-nav-highlight/15 text-nav-highlight font-bold uppercase">
                     Official Response
                   </span>
                 </div>
-                <span className="text-[10px] text-[#A4ADBA]">
+                <span className="text-[10px] text-nav-muted">
                   {formatDate(reply.createdAt)}
                 </span>
               </div>
-              <p className="text-xs text-[#F5F3EF] leading-relaxed pl-7">
+              <p className="text-xs text-nav-ink leading-relaxed pl-7">
                 {reply.text || reply.reply}
               </p>
             </div>
@@ -188,12 +189,12 @@ function CommentItem({ comment, canReply, onReply, isReplying }) {
                   submitReply();
                 }
               }}
-              className="flex-1 px-3 py-2 rounded-xl bg-[#11141B] border border-[#292F3B] text-xs text-[#F5F3EF] placeholder-[#A4ADBA]/50 focus:outline-none focus:border-[#75D7FF]"
+              className="flex-1 px-3 py-2 rounded-xl bg-nav-surface border border-nav-line text-xs text-nav-ink placeholder-nav-muted/50 focus:outline-none focus:border-nav-accent"
             />
             <button
               onClick={submitReply}
               disabled={isReplying || !replyText.trim()}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#FF3D9A] hover:bg-[#FF66AE] text-white shadow-md disabled:opacity-50 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-nav-highlight hover:bg-[#FF66AE] text-nav-ink shadow-md disabled:opacity-50 transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{isReplying ? "Posting..." : "Post Reply"}</span>
@@ -213,6 +214,7 @@ export default function LecturePlayerPage() {
   const { user, role } = useAuth();
 
   const isArchived = searchParams.get("archived") === "true";
+  const isReference = searchParams.get("reference") === "true";
   const semester = searchParams.get("semester");
 
   const [questionText, setQuestionText] = useState("");
@@ -246,6 +248,14 @@ export default function LecturePlayerPage() {
   });
 
   const lecture = lectureQuery.data;
+  const storageKey = lastLectureKey(user);
+  const search = searchParams.toString();
+  useEffect(() => {
+    if (role !== ROLES.STUDENT || !storageKey || !lecture?._id) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ id: lecture._id, search: search ? "?" + search : "" }));
+    } catch { /* Private browsing can disable storage. */ }
+  }, [role, storageKey, lecture?._id, search]);
   const comments = commentsQuery.data || [];
   const uploaderId = lecture?.uploadedBy?._id || lecture?.uploadedBy;
   const currentUserId = user?._id || user?.id;
@@ -274,29 +284,29 @@ export default function LecturePlayerPage() {
     >
       <div className="space-y-6">
         {/* Navigation Breadcrumb Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#292F3B]">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-nav-line">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate(-1)}
-              className="p-2 rounded-xl bg-[#11141B] hover:bg-[#191E28] border border-[#292F3B] text-[#A4ADBA] hover:text-[#F5F3EF] transition-colors focus-visible:ring-2 focus-visible:ring-[#75D7FF]"
+              className="p-2 rounded-xl bg-nav-surface hover:bg-nav-subtle border border-nav-line text-nav-muted hover:text-nav-ink transition-colors focus-visible:ring-2 focus-visible:ring-nav-accent"
               aria-label="Back to lectures"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#A4ADBA]">Topic</span>
-                <span className="text-xs text-[#292F3B]">/</span>
-                <span className="text-xs font-semibold text-[#75D7FF]">Lecture Playback</span>
+                <span className="text-xs text-nav-muted">Topic</span>
+                <span className="text-xs text-nav-line">/</span>
+                <span className="text-xs font-semibold text-nav-accent">Lecture Playback</span>
               </div>
-              <h2 className="text-lg font-bold text-[#F5F3EF] tracking-tight">
+              <h2 className="text-lg font-bold text-nav-ink tracking-tight">
                 {lecture?.title || "Loading Lecture..."}
               </h2>
             </div>
           </div>
 
           {isArchived && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[#FBBF24] text-xs font-semibold">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-nav-warning/10 border border-nav-warning/30 text-nav-warning text-xs font-semibold">
               <Lock className="w-3.5 h-3.5" />
               <span>Archived • Semester {semester || "Past"}</span>
             </div>
@@ -305,9 +315,9 @@ export default function LecturePlayerPage() {
 
         {/* Loading State */}
         {lectureQuery.isLoading && (
-          <div className="p-12 text-center rounded-2xl bg-[#11141B] border border-[#292F3B] animate-pulse">
-            <div className="h-64 rounded-xl bg-[#191E28] mb-4" />
-            <div className="h-4 w-1/3 bg-[#191E28] rounded mx-auto" />
+          <div className="p-12 text-center rounded-2xl bg-nav-surface border border-nav-line animate-pulse">
+            <div className="h-64 rounded-xl bg-nav-subtle mb-4" />
+            <div className="h-4 w-1/3 bg-nav-subtle rounded mx-auto" />
           </div>
         )}
 
@@ -322,29 +332,29 @@ export default function LecturePlayerPage() {
             <VideoPlayer lecture={lecture} />
 
             {/* Lecture Meta & Description */}
-            <div className="p-5 rounded-2xl bg-[#11141B] border border-[#292F3B] shadow-xl space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#292F3B]">
+            <div className="p-5 rounded-2xl bg-nav-surface border border-nav-line shadow-xl space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-nav-line">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#191E28] border border-[#292F3B] flex items-center justify-center text-[#75D7FF] font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-nav-subtle border border-nav-line flex items-center justify-center text-nav-accent font-bold">
                     {lecture.uploadedBy?.name ? lecture.uploadedBy.name.charAt(0).toUpperCase() : "P"}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#F5F3EF]">
+                    <p className="text-xs font-bold text-nav-ink">
                       {lecture.uploadedBy?.name || "Professor"}
                     </p>
-                    <p className="text-[11px] text-[#A4ADBA]">
+                    <p className="text-[11px] text-nav-muted">
                       Instructor • Academic Faculty
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs text-[#A4ADBA]">
+                <div className="flex items-center gap-4 text-xs text-nav-muted">
                   <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#75D7FF]" />
+                    <Calendar className="w-3.5 h-3.5 text-nav-accent" />
                     <span>Uploaded {formatDate(lecture.createdAt)}</span>
                   </div>
                   {isUploader && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FF3D9A]/15 text-[#FF3D9A] border border-[#FF3D9A]/30">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-nav-highlight/15 text-nav-highlight border border-nav-highlight/30">
                       Your Upload
                     </span>
                   )}
@@ -353,10 +363,10 @@ export default function LecturePlayerPage() {
 
               {lecture.description && (
                 <div>
-                  <h4 className="text-xs font-semibold text-[#A4ADBA] uppercase tracking-wider mb-1.5">
+                  <h4 className="text-xs font-semibold text-nav-muted uppercase tracking-wider mb-1.5">
                     Lecture Description & Topics Covered
                   </h4>
-                  <p className="text-xs sm:text-sm text-[#F5F3EF] leading-relaxed whitespace-pre-wrap">
+                  <p className="text-xs sm:text-sm text-nav-ink leading-relaxed whitespace-pre-wrap">
                     {lecture.description}
                   </p>
                 </div>
@@ -364,24 +374,24 @@ export default function LecturePlayerPage() {
             </div>
 
             {/* Q&A Discussions Section */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-[#11141B] border border-[#292F3B] shadow-xl space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-[#292F3B]">
+            <div className="p-5 sm:p-6 rounded-2xl bg-nav-surface border border-nav-line shadow-xl space-y-5">
+              <div className="flex items-center justify-between pb-3 border-b border-nav-line">
                 <div className="flex items-center gap-2.5">
-                  <MessageSquare className="w-5 h-5 text-[#75D7FF]" />
-                  <h3 className="text-base font-bold text-[#F5F3EF]">
+                  <MessageSquare className="w-5 h-5 text-nav-accent" />
+                  <h3 className="text-base font-bold text-nav-ink">
                     Discussion & Academic Q&A
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#191E28] text-[#A4ADBA] border border-[#292F3B]">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-nav-subtle text-nav-muted border border-nav-line">
                     {comments.length}
                   </span>
                 </div>
               </div>
 
               {/* Ask Question Box for Students (or notice if archived / faculty view) */}
-              {isArchived ? (
-                <div className="p-3.5 rounded-xl bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-xs text-[#FBBF24] flex items-center gap-2">
+              {isArchived || isReference ? (
+                <div className="p-3.5 rounded-xl bg-nav-warning/10 border border-nav-warning/30 text-xs text-nav-warning flex items-center gap-2">
                   <Lock className="w-4 h-4 flex-shrink-0" />
-                  <span>Discussion forum is archived for past semester courses. Existing Q&A is available for review.</span>
+                  <span>{isReference ? "Reference lecture discussions are available to read." : "This discussion is archived. You can read earlier questions and replies."}</span>
                 </div>
               ) : role === ROLES.STUDENT ? (
                 <form onSubmit={handleAskQuestion} className="space-y-3">
@@ -391,12 +401,12 @@ export default function LecturePlayerPage() {
                       placeholder="Ask a question about this lecture or timestamp..."
                       value={questionText}
                       onChange={(e) => setQuestionText(e.target.value)}
-                      className="flex-1 px-4 py-2.5 rounded-xl bg-[#191E28] border border-[#292F3B] text-sm text-[#F5F3EF] placeholder-[#A4ADBA]/50 focus:outline-none focus:border-[#75D7FF] focus:ring-1 focus:ring-[#75D7FF] transition-all"
+                      className="flex-1 px-4 py-2.5 rounded-xl bg-nav-subtle border border-nav-line text-sm text-nav-ink placeholder-nav-muted/50 focus:outline-none focus:border-nav-accent focus:ring-1 focus:ring-nav-accent transition-all"
                     />
                     <button
                       type="submit"
                       disabled={postCommentMutation.isPending || !questionText.trim()}
-                      className="px-5 py-2.5 rounded-xl font-bold text-xs bg-[#75D7FF] hover:bg-[#A8E7FF] text-[#08090D] shadow-md shadow-[#75D7FF]/20 flex items-center gap-1.5 disabled:opacity-50 transition-all cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl font-bold text-xs bg-nav-accent hover:bg-nav-accent-hover text-nav-canvas shadow-md shadow-nav-accent/20 flex items-center gap-1.5 disabled:opacity-50 transition-all cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{postCommentMutation.isPending ? "Posting..." : "Ask Question"}</span>
@@ -404,13 +414,13 @@ export default function LecturePlayerPage() {
                   </div>
                 </form>
               ) : role === ROLES.FACULTY && isUploader ? (
-                <div className="p-3 rounded-xl bg-[#75D7FF]/10 border border-[#75D7FF]/30 text-xs text-[#75D7FF] flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-nav-accent/10 border border-nav-accent/30 text-xs text-nav-accent flex items-center justify-between">
                   <span>
                     You are the instructor for this lecture. You can reply directly to student questions below.
                   </span>
                 </div>
               ) : role === ROLES.FACULTY ? (
-                <div className="p-3 rounded-xl bg-[#191E28] border border-[#292F3B] text-xs text-[#A4ADBA] flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-nav-subtle border border-nav-line text-xs text-nav-muted flex items-center gap-2">
                   <span>
                     Viewing as faculty. Official responses to doubts can only be provided by the uploading instructor ({lecture.uploadedBy?.name || "assigned instructor"}).
                   </span>
@@ -432,13 +442,13 @@ export default function LecturePlayerPage() {
               {commentsQuery.isLoading && (
                 <div className="space-y-3">
                   {[1, 2].map((i) => (
-                    <div key={i} className="h-20 rounded-xl bg-[#191E28] animate-pulse" />
+                    <div key={i} className="h-20 rounded-xl bg-nav-subtle animate-pulse" />
                   ))}
                 </div>
               )}
 
               {commentsQuery.isSuccess && comments.length === 0 && (
-                <div className="text-center py-8 text-xs text-[#A4ADBA]">
+                <div className="text-center py-8 text-xs text-nav-muted">
                   No questions asked yet for this lecture. Have a doubt? Be the first to start the discussion!
                 </div>
               )}

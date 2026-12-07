@@ -539,6 +539,18 @@ const updateFacultyProfile = asyncHandler(async (req, res) => {
     faculty.officeHours = trimmed;
   }
 
+  for (const field of ["qualifications", "experience", "researchInterests", "publications", "scholarUrl", "professionalUrl"]) {
+    if (req.body[field] === undefined) continue;
+    if (typeof req.body[field] !== "string") throw new ApiError(400, "Portfolio entries must be text");
+    const value = req.body[field].trim();
+    const link = field.endsWith("Url");
+    if (value.length > (link ? 2048 : 1200)) throw new ApiError(400, "Portfolio entry is too long");
+    if (link && value && (!URL.canParse(value) || !["http:", "https:"].includes(new URL(value).protocol))) {
+      throw new ApiError(400, "Use an http or https address for portfolio links");
+    }
+    faculty[field] = value;
+  }
+
   if (avatar !== undefined) {
     faculty.avatar = avatar.trim();
   }

@@ -1,28 +1,13 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../../context/useAuth";
 import "./navigation.css";
+import "./workspace.css";
 import Sidebar from "./Sidebar";
 import TopHeader from "./TopHeader";
 import PageTransition from "./PageTransition";
 
 export default function AppLayout({ children, title, subtitle, fullWidth = false }) {
   const { role } = useAuth();
-  const [darkMode, setDarkMode] = useState(() => {
-    try {
-      return localStorage.getItem("acadpro_admin_theme") === "dark";
-    } catch {
-      return false;
-    }
-  });
-  const toggleTheme = () => {
-    const next = !darkMode;
-    setDarkMode(next);
-    try {
-      localStorage.setItem("acadpro_admin_theme", next ? "dark" : "light");
-    } catch {
-      // The current page can still switch when browser storage is unavailable.
-    }
-  };
   // Persist sidebar collapsed state
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -43,7 +28,7 @@ export default function AppLayout({ children, title, subtitle, fullWidth = false
   }, [collapsed]);
 
   return (
-    <div data-navigation-role={role} data-theme={darkMode ? "dark" : "light"} className="min-h-screen bg-[#08090D] text-[#F5F3EF] flex flex-col selection:bg-[#75D7FF]/20 selection:text-[#75D7FF]">
+    <div data-navigation-role={role} className="min-h-screen bg-nav-canvas text-nav-ink flex flex-col selection:bg-nav-accent/20 selection:text-nav-ink">
       {/* Unified Sidebar Navigation */}
       <Sidebar
         collapsed={collapsed}
@@ -54,14 +39,12 @@ export default function AppLayout({ children, title, subtitle, fullWidth = false
 
       {/* Main Content Area */}
       <div
-        className={`flex-1 flex flex-col transition-all duration-300 ease-in-out ${
-          collapsed ? "md:pl-20" : "md:pl-64"
+        className={`min-w-0 flex-1 flex flex-col transition-all duration-300 ease-in-out ${
+          collapsed ? "lg:pl-20" : "lg:pl-64"
         }`}
       >
         {/* Sticky Header */}
         <TopHeader
-          darkMode={darkMode}
-          onToggleTheme={toggleTheme}
           setMobileOpen={setMobileOpen}
           title={title}
           subtitle={subtitle}
