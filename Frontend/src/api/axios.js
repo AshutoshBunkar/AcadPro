@@ -1,4 +1,5 @@
 import axios from "axios";
+import { routeDemoRequest } from "./adminDemo";
 
 export const apiBase = import.meta.env.MODE === "demo"
   ? window.location.origin
@@ -11,6 +12,7 @@ const api = axios.create({
   baseURL: apiBase,
 });
 
+api.interceptors.request.use(routeDemoRequest);
 export default api;
 
 export function getErrorMessage(error) {
