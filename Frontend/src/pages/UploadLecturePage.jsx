@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -343,7 +343,7 @@ export default function UploadLecturePage() {
                         Click or drag & drop video recording here
                       </p>
                       <p className="text-xs text-nav-muted mt-0.5">
-                        {directUpload ? "MP4 or WebM � Max 40 MB" : "MP4, WebM, or MKV � Max 500 MB"}
+                        {directUpload ? "MP4 or WebM Â· Max 40 MB" : "MP4, WebM, or MKV Â· Max 500 MB"}
                       </p>
                     </div>
                   )}
